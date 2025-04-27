@@ -109,3 +109,6 @@ modules.order
 Module.symvers
 Mkfile.old
 dkms.conf
+
+# others 
+TP1/build/
