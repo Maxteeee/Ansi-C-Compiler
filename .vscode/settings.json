@@ -1,0 +1,7 @@
+{
+    "files.associations": {
+        "string.h": "c",
+        "automata.h": "c",
+        "palabras.h": "c"
+    }
+}
