@@ -2,17 +2,19 @@
 ## Autómata Finito Determinístico para Constantes Enteras de C
 
 ### Diagrama de Estados
-*Imagen*
+![AUTOMATA](src/assets/images/automata_TP1.jpg)
 
 ### Tabla de Transiciones (TT)
-*Imagen*
+![TT](src/assets/images/TT.jpg)
 
 ### Ficha técnica
-- **Estándar de C utilizado**:
+- **Estándar de C utilizado**: C99
 - **Compilador de C utilizado**: gcc
-- **Versión mínima del compilador de C utilizada**:
+- **Versión mínima del compilador de C utilizada**: 12.2.0
 - **Secuencia de comandos utilizados para compilar y ejecutar el programa**:
 ```bash
-make all
-./bin/tp1 'entrada.txt' 'salida.txt'
+cd build
+cmake .. 
+cmake --build .
+./afd entrada.txt 
 ```
