@@ -1,5 +1,4 @@
-#include "palabras.h"
-
+#include "../include/palabras.h"
 
 void limpiar_token(char* token) {
 

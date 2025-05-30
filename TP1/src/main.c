@@ -1,5 +1,5 @@
-#include "automata.h"
-#include "palabras.h"
+#include "../include/automata.h"
+#include "../include/palabras.h"
 #include <stdlib.h>
 
 int main(int argc, char *argv[]) {

@@ -1,4 +1,4 @@
-#include "automata.h"
+#include "../include/automata.h"
 
 estado_t tabla_transiciones[][6] = {
 
