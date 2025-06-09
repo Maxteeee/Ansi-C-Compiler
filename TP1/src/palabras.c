@@ -4,11 +4,9 @@ void limpiar_token(char* token) {
 
     int i, j;
     for (i = 0, j = 0; token[i] != '\0'; i++) {
-
-        if (token[i] != '\n' && token[i] != '\r') {
+        if (!isspace(token[i])) { 
             token[j++] = token[i];
         }
-        
     }
     token[j] = '\0';
 
