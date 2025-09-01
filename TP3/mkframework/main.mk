@@ -81,7 +81,7 @@ INCLUDE_DEPS=X
 
 # Option to enable/disable globally passing the set warning options to CC, YACC and LEX, respectively
 CC_WARNINGS=X
-YACC_WARNINGS=X
+YACC_WARNINGS=
 LEX_WARNINGS=X
 
 # Option to enable/disable globally passing the set debug options to CC, YACC and LEX, respectively
