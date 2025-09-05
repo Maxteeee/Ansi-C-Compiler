@@ -3,7 +3,7 @@
 
 #include <stdio.h>
 
-#include "general.h"
+#include "../include/general.h"
 
 extern YYLTYPE yylloc;
 

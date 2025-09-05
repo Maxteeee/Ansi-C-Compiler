@@ -24,7 +24,10 @@
 %x tokenNoReconocido
 
     /* Declaraciones con cada nombre y su definición; se utilizan para simplificar las reglas */
+
 digito [0-9]
+hexdigito [0-9a-fA-F]
+octdigito [0-7]
 
 /* Fin de la sección de definiciones */
 
@@ -36,21 +39,122 @@ digito [0-9]
 
     reinicializarUbicacion();
 
-{digito}+ {
-        yylloc.last_column += yyleng;
-        yylval.unsigned_long_type = strtoul(yytext, NULL, 0);
-        return NUM;
-    }
+0[xX]{hexdigito}+ {
+    yylloc.last_column += yyleng;
+    yylval.unsigned_long_type = strtoul(yytext, NULL, 16);
+    return TOKEN_CONST_HEXADECIMAL;
+}
 
-"+" { yylloc.last_column += yyleng; return '+'; }
+0{octdigito}+ {
+    yylloc.last_column += yyleng;
+    yylval.unsigned_long_type = strtoul(yytext, NULL, 8);
+    return TOKEN_CONST_OCTAL;
+}
 
-"-" { yylloc.last_column += yyleng; return '-'; }
+{digito}+"."{digito}+([eE][+-]?{digito}+)?[fFlL]? {
+    yylloc.last_column += yyleng;
+    yylval.double_type = strtod(yytext, NULL);
+    return TOKEN_CONST_REAL;
+}
 
-"*" { yylloc.last_column += yyleng; return '*'; }
+\'([^\\']|\\[nt0'"\\]|\\[0-7]{1,3}|\\x{hexdigito}+)?\' {
+    yylloc.last_column += yyleng;
+    yylval.char_type = yytext[0]; 
+    return TOKEN_CONST_CHARACTER;
+}
 
-"/" { yylloc.last_column += yyleng; return '/'; }
+[1-9]{digito}* {
+    yylloc.last_column += yyleng;
+    yylval.unsigned_long_type = strtoul(yytext, NULL, 10);
+    return TOKEN_CONST_DECIMAL;
+}
 
-"^" { yylloc.last_column += yyleng; return '^'; }
+"auto"      { yylloc.last_column += yyleng; return AUTO; }
+"extern"    { yylloc.last_column += yyleng; return EXTERN; }
+"register"  { yylloc.last_column += yyleng; return REGISTER; }
+"static"    { yylloc.last_column += yyleng; return STATIC; }
+"typedef"   { yylloc.last_column += yyleng; return TYPEDEF; }
+
+"char"      { yylloc.last_column += yyleng; return CHAR; }
+"double"    { yylloc.last_column += yyleng; return DOUBLE; }
+"float"     { yylloc.last_column += yyleng; return FLOAT; }
+"int"       { yylloc.last_column += yyleng; return INT; }
+"long"      { yylloc.last_column += yyleng; return LONG; }
+"short"     { yylloc.last_column += yyleng; return SHORT; }
+"signed"    { yylloc.last_column += yyleng; return SIGNED; }
+"unsigned"  { yylloc.last_column += yyleng; return UNSIGNED; }
+"void"      { yylloc.last_column += yyleng; return VOID; }
+
+"const"     { yylloc.last_column += yyleng; return CONST; }
+"volatile"  { yylloc.last_column += yyleng; return VOLATILE; }
+
+"struct"    { yylloc.last_column += yyleng; return STRUCT; }
+"union"     { yylloc.last_column += yyleng; return UNION; }
+
+"enum"      { yylloc.last_column += yyleng; return ENUM; }
+
+"case"      { yylloc.last_column += yyleng; return CASE; }
+"default"   { yylloc.last_column += yyleng; return DEFAULT; }
+
+"if"        { yylloc.last_column += yyleng; return IF; }
+"else"      { yylloc.last_column += yyleng; return ELSE; }
+"switch"    { yylloc.last_column += yyleng; return SWITCH; }
+
+"do"        { yylloc.last_column += yyleng; return DO; }
+"for"       { yylloc.last_column += yyleng; return FOR; }
+"while"     { yylloc.last_column += yyleng; return WHILE; }
+
+"break"     { yylloc.last_column += yyleng; return BREAK; }
+"continue"  { yylloc.last_column += yyleng; return CONTINUE; }
+"goto"      { yylloc.last_column += yyleng; return GOTO; }
+"return"    { yylloc.last_column += yyleng; return RETURN; }
+
+"sizeof"    { yylloc.last_column += yyleng; return SIZEOF; }
+
+[a-zA-Z_][a-zA-Z0-9_]* {
+    yylloc.last_column += yyleng;
+    yylval.string_type = strdup(yytext);
+    return IDENTIFIER;
+}
+
+\"([^"\\]|\\.)*\" {
+    yylloc.last_column += yyleng;
+    yylval.string_type = strdup(yytext);
+    return LITERAL_STRING;
+}
+
+"++"    { yylloc.last_column += yyleng; return INC; }   
+"--"    { yylloc.last_column += yyleng; return DEC; }  
+
+"*"     { yylloc.last_column += yyleng; return '*'; }
+"/"     { yylloc.last_column += yyleng; return '/'; }
+
+"+"     { yylloc.last_column += yyleng; return '+'; }
+"-"     { yylloc.last_column += yyleng; return '-'; }
+
+"<"     { yylloc.last_column += yyleng; return '<'; }
+">"     { yylloc.last_column += yyleng; return '>'; }
+"<="    { yylloc.last_column += yyleng; return LE; }    
+">="    { yylloc.last_column += yyleng; return GE; }  
+
+"=="    { yylloc.last_column += yyleng; return EQ; }    
+"!="    { yylloc.last_column += yyleng; return NE; }   
+
+"&&"    { yylloc.last_column += yyleng; return AND; }   
+"||"    { yylloc.last_column += yyleng; return OR; }   
+
+"="     { yylloc.last_column += yyleng; return '='; }
+"+="    { yylloc.last_column += yyleng; return ASSIGN_ADD; }  
+"-="    { yylloc.last_column += yyleng; return ASSIGN_SUB; } 
+"*="    { yylloc.last_column += yyleng; return ASSIGN_MULT; } 
+"/="    { yylloc.last_column += yyleng; return ASSIGN_DIV; }  
+
+"("     { yylloc.last_column += yyleng; return '('; }
+")"     { yylloc.last_column += yyleng; return ')'; }
+","     { yylloc.last_column += yyleng; return ','; }
+
+"{" { yylloc.last_column += yyleng; return '{'; }
+"}" { yylloc.last_column += yyleng; return '}'; }
 
 [ \t]+ { yylloc.first_column = yylloc.last_column += yyleng; }
 
