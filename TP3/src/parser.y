@@ -62,6 +62,16 @@ Token make_token(category_t category, uint32_t kind, StringView lexeme, Location
 	/* */
 %type <unsigned_long_type> exp
 
+/* Precedencia y asociatividad de operadores*/
+%right '=' ASSIGN_ADD ASSIGN_SUB ASSIGN_MULT ASSIGN_DIV
+%left OR
+%left AND
+%left EQ NE
+%left '<' '>' LE GE
+%left '+' '-'
+%left '*' '/'
+%right INC DEC
+
 
 	/* Para especificar el no-terminal de inicio de la gramática (el axioma). Si esto se omitiera, se asumiría que es el no-terminal de la primera regla */
 %start input
