@@ -42,31 +42,31 @@ octdigito [0-7]
 0[xX]{hexdigito}+ {
     yylloc.last_column += yyleng;
     yylval.unsigned_long_type = strtoul(yytext, NULL, 16);
-    return TOKEN_CONST_HEXADECIMAL;
+    return TOKEN_CONST;
 }
 
 0{octdigito}+ {
     yylloc.last_column += yyleng;
     yylval.unsigned_long_type = strtoul(yytext, NULL, 8);
-    return TOKEN_CONST_OCTAL;
+    return TOKEN_CONST;
 }
 
 {digito}+"."{digito}+([eE][+-]?{digito}+)?[fFlL]? {
     yylloc.last_column += yyleng;
     yylval.double_type = strtod(yytext, NULL);
-    return TOKEN_CONST_REAL;
+    return TOKEN_CONST;
 }
 
 \'([^\\']|\\[nt0'"\\]|\\[0-7]{1,3}|\\x{hexdigito}+)?\' {
     yylloc.last_column += yyleng;
     yylval.char_type = yytext[0]; 
-    return TOKEN_CONST_CHARACTER;
+    return TOKEN_CONST;
 }
 
 [1-9]{digito}* {
     yylloc.last_column += yyleng;
     yylval.unsigned_long_type = strtoul(yytext, NULL, 10);
-    return TOKEN_CONST_DECIMAL;
+    return TOKEN_CONST;
 }
 
 "auto"      { yylloc.last_column += yyleng; return AUTO; }

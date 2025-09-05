@@ -1,16 +1,34 @@
-/* Calculadora de notación polaca inversa */
-
 /* Inicio de la seccion de prólogo (declaraciones y definiciones de C y directivas del preprocesador) */
 %{
 #include <stdio.h>
 #include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
 
 #include "general.h"
+#include "tokens.h"
+#include "utils.h"
 
 	/* Declaración de la funcion yylex del analizador léxico, necesaria para que la funcion yyparse del analizador sintáctico pueda invocarla cada vez que solicite un nuevo token */
 extern int yylex(void);
 	/* Declaracion de la función yyerror para reportar errores, necesaria para que la función yyparse del analizador sintáctico pueda invocarla para reportar un error */
 void yyerror(const char*);
+
+TokenList token_list;
+
+void inicializar_tokens() {
+    list_init(&token_list);
+}
+
+Token make_token(category_t category, uint32_t kind, StringView lexeme, Location where) {
+    Token t;
+    t.category = category;
+    t.kind = kind;
+    t.lexeme = lexeme;
+    t.where = where;
+    return t;
+}
 %}
 /* Fin de la sección de prólogo (declaraciones y definiciones de C y directivas del preprocesador) */
 
@@ -28,14 +46,21 @@ void yyerror(const char*);
 
 	/* Para especificar la colección completa de posibles tipos de datos para los valores semánticos */
 %union {
-	unsigned long unsigned_long_type;
+    unsigned long unsigned_long_type;
+    double double_type;
+    char* str;
+    Token* token;
 }
 
         /* */
-%token <unsigned_long_type> NUM
+%token <unsigned_long_type> TOKEN_CONST
+%token <str> IDENTIFIER LITERAL_STRING
+%token INCR DEC
+// %token AND OR EQ NE LE GE
 
 	/* */
 %type <unsigned_long_type> exp
+
 
 	/* Para especificar el no-terminal de inicio de la gramática (el axioma). Si esto se omitiera, se asumiría que es el no-terminal de la primera regla */
 %start input
@@ -56,12 +81,90 @@ line
         ;
 
 exp
-        : NUM             { $$ = $1; }
-        | exp exp '+'     { $$ = $1 + $2; }
-        | exp exp '-'     { $$ = $1 - $2; }
-        | exp exp '*'     { $$ = $1 * $2; }
-        | exp exp '/'     { $$ = $1 / $2; }
-        | exp exp '^'     { $$ = pow($1, $2); }
+        : TOKEN_CONST {
+                char buf[64];
+                snprintf(buf, sizeof(buf), "%lu", $1);
+                Token t = make_token(CAT_EXPRESSION, EXPR_PRIMARY_CONST, make_string_from_cstr(buf),
+                                (Location){ yylloc.first_line, yylloc.first_column });
+                list_push(&token_list, t);
+                $$ = $1;
+        }
+        | IDENTIFIER {
+                Token t = make_token(CAT_EXPRESSION, EXPR_PRIMARY_ID,
+                                make_string_from_cstr($1),
+                                (Location){ yylloc.first_line, yylloc.first_column });
+                list_push(&token_list, t);
+                free($1);
+                $$ = 0;
+        }
+        | LITERAL_STRING {
+                Token t = make_token(CAT_EXPRESSION, EXPR_PRIMARY_STRING,
+                                make_string_from_cstr($1),
+                                (Location){ yylloc.first_line, yylloc.first_column });
+                list_push(&token_list, t);
+                free($1);
+                $$ = 0;
+        }
+
+         /* Postfijos */
+        | exp INCR {
+                Token t = make_token(CAT_EXPRESSION, EXPR_POSTFIX_INC, make_string_from_cstr("++"),
+                                (Location){ yylloc.first_line, yylloc.first_column });
+                list_push(&token_list, t);
+                $$ = $1 + 1;
+        }
+        | exp DEC {
+                Token t = make_token(CAT_EXPRESSION, EXPR_POSTFIX_DEC, make_string_from_cstr("--"),
+                                (Location){ yylloc.first_line, yylloc.first_column });
+                list_push(&token_list, t);
+                $$ = $1 - 1;
+        }
+
+        /* Prefijos */
+        | INCR exp {
+                Token t = make_token(CAT_EXPRESSION, EXPR_UNARY_PRE_INC, make_string_from_cstr("++"),
+                                (Location){ yylloc.first_line, yylloc.first_column });
+                list_push(&token_list, t);
+                $$ = $2 + 1;
+        }
+        | DEC exp {
+                Token t = make_token(CAT_EXPRESSION, EXPR_UNARY_PRE_DEC, make_string_from_cstr("--"),
+                                (Location){ yylloc.first_line, yylloc.first_column });
+                list_push(&token_list, t);
+                $$ = $2 - 1;
+        }
+
+        /* Operadores aditivos */
+        | exp '+' exp {
+                Token t = make_token(CAT_EXPRESSION, EXPR_ADD,
+                                make_string_from_cstr("+"),
+                                (Location){ yylloc.first_line, yylloc.first_column });
+                list_push(&token_list, t);
+                $$ = $1 + $3;
+        }
+        | exp '-' exp {
+                Token t = make_token(CAT_EXPRESSION, EXPR_ADD,
+                                make_string_from_cstr("-"),
+                                (Location){ yylloc.first_line, yylloc.first_column });
+                list_push(&token_list, t);
+                $$ = $1 - $3;
+        }
+
+        /* Operadores multiplicativos */
+        | exp '*' exp {
+                Token t = make_token(CAT_EXPRESSION, EXPR_MULT,
+                                make_string_from_cstr("*"),
+                                (Location){ yylloc.first_line, yylloc.first_column });
+                list_push(&token_list, t);
+                $$ = $1 * $3;
+        }
+        | exp '/' exp {
+                Token t = make_token(CAT_EXPRESSION, EXPR_MULT,
+                                make_string_from_cstr("/"),
+                                (Location){ yylloc.first_line, yylloc.first_column });
+                list_push(&token_list, t);
+                $$ = $1 / $3;
+        }
         ;
 
 %%
@@ -71,6 +174,7 @@ exp
 
 int main(int argc, char *argv[]) {
         inicializarUbicacion();
+        list_init(&token_list);
 
         #if YYDEBUG
                 yydebug = 1;
