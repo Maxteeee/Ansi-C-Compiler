@@ -18,6 +18,7 @@ void yyerror(const char*);
 TokenList token_list;
 
 void inicializar_tokens() {
+        // TODO separar en diferentes listas de tokens según categoria a imprimir
     list_init(&token_list);
 }
 
@@ -166,6 +167,8 @@ exp
                 $$ = $1 / $3;
         }
         ;
+
+statement_terminator:	';' | '\n'
 
 %%
 /* Fin de la sección de reglas gramaticales */
