@@ -9,17 +9,23 @@
 #include "../include/general.h"
 #include "../include/syntax.h"
 #include "../include/utils.h"
+#include "../include/statements.h"
+#include "../include/functions.h"
+#include "../include/declarations.h"
+#include "../include/unrecognized.h"
+#include "../include/expressions.h"
 
 	/* Declaración de la funcion yylex del analizador léxico, necesaria para que la funcion yyparse del analizador sintáctico pueda invocarla cada vez que solicite un nuevo token */
 extern int yylex(void);
 	/* Declaracion de la función yyerror para reportar errores, necesaria para que la función yyparse del analizador sintáctico pueda invocarla para reportar un error */
 void yyerror(const char*);
 
-SyntaxElementList syntax_list;
-
-void inicializar_syntax() {
-        // TODO separar en diferentes listas de elementos sintácticos según categoria a imprimir
-    list_init(&syntax_list);
+void initialize_syntax() {
+    list_init(&list_statements);
+    list_init(&list_functions);
+    list_init(&list_declarations);
+    list_init(&list_unrecognized);
+    list_init(&list_expressions);
 }
 
 %}
@@ -114,14 +120,14 @@ exp
                 SyntaxElement se = SE_make_expression(EXPR_PRIMARY_CONST,
                                 (Location){ yylloc.first_line, yylloc.first_column },
                                 make_string_from_cstr(buf));
-                list_push(&syntax_list, se);
+                list_push(&list_expressions, se);
                 $$ = $1;
         }
         | IDENTIFIER {
                 SyntaxElement se = SE_make_expression(EXPR_PRIMARY_ID,
                                 (Location){ yylloc.first_line, yylloc.first_column },
                                 make_string_from_cstr($1));
-                list_push(&syntax_list, se);
+                list_push(&list_expressions, se);
                 free($1);
                 $$ = 0;
         }
@@ -129,7 +135,7 @@ exp
                 SyntaxElement se = SE_make_expression(EXPR_PRIMARY_STRING,
                                 (Location){ yylloc.first_line, yylloc.first_column },
                                 make_string_from_cstr($1));
-                list_push(&syntax_list, se);
+                list_push(&list_expressions, se);
                 free($1);
                 $$ = 0;
         }
@@ -139,14 +145,14 @@ exp
                 SyntaxElement se = SE_make_expression(EXPR_POSTFIX_INC,
                                 (Location){ yylloc.first_line, yylloc.first_column },
                                 make_string_from_cstr("++"));
-                list_push(&syntax_list, se);
+                list_push(&list_expressions, se);
                 $$ = $1 + 1;
         }
         | exp DEC {
                 SyntaxElement se = SE_make_expression(EXPR_POSTFIX_DEC,
                                 (Location){ yylloc.first_line, yylloc.first_column },
                                 make_string_from_cstr("--"));
-                list_push(&syntax_list, se);
+                list_push(&list_expressions, se);
                 $$ = $1 - 1;
         }
 
@@ -155,14 +161,14 @@ exp
                 SyntaxElement se = SE_make_expression(EXPR_UNARY_PRE_INC,
                                 (Location){ yylloc.first_line, yylloc.first_column },
                                 make_string_from_cstr("++"));
-                list_push(&syntax_list, se);
+                list_push(&list_expressions, se);
                 $$ = $2 + 1;
         }
         | DEC exp {
                 SyntaxElement se = SE_make_expression(EXPR_UNARY_PRE_DEC,
                                 (Location){ yylloc.first_line, yylloc.first_column },
                                 make_string_from_cstr("--"));
-                list_push(&syntax_list, se);
+                list_push(&list_expressions, se);
                 $$ = $2 - 1;
         }
 
@@ -171,14 +177,14 @@ exp
                 SyntaxElement se = SE_make_expression(EXPR_ADD,
                                 (Location){ yylloc.first_line, yylloc.first_column },
                                 make_string_from_cstr("+"));
-                list_push(&syntax_list, se);
+                list_push(&list_expressions, se);
                 $$ = $1 + $3;
         }
         | exp '-' exp {
                 SyntaxElement se = SE_make_expression(EXPR_ADD,
                                 (Location){ yylloc.first_line, yylloc.first_column },
                                 make_string_from_cstr("-"));
-                list_push(&syntax_list, se);
+                list_push(&list_expressions, se);
                 $$ = $1 - $3;
         }
 
@@ -187,14 +193,14 @@ exp
                 SyntaxElement se = SE_make_expression(EXPR_MULT,
                                 (Location){ yylloc.first_line, yylloc.first_column },
                                 make_string_from_cstr("*"));
-                list_push(&syntax_list, se);
+                list_push(&list_expressions, se);
                 $$ = $1 * $3;
         }
         | exp '/' exp {
                 SyntaxElement se = SE_make_expression(EXPR_MULT,
                                 (Location){ yylloc.first_line, yylloc.first_column },
                                 make_string_from_cstr("/"));
-                list_push(&syntax_list, se);
+                list_push(&list_expressions, se);
                 $$ = $1 / $3;
         }
         ;
@@ -207,8 +213,8 @@ statement_terminator:	';' | '\n'
 /* Inicio de la sección de epílogo (código de usuario) */
 
 int main(int argc, char *argv[]) {
-        inicializarUbicacion();
-        inicializar_syntax();
+        initialize_location();
+        initialize_syntax();
 
         #if YYDEBUG
                 yydebug = 1;
@@ -223,7 +229,7 @@ int main(int argc, char *argv[]) {
                 /*   2   | Fallo en el análisis sintáctico (debido a un agotamiento de memoria) */
         }
 
-        pausa();
+        pause_program();
         return 0;
 }
 
