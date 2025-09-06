@@ -1,4 +1,4 @@
-#include "../include/tokens.h"
+#include "../include/syntax.h"
 #include <string.h>
 
 StringView make_string_ref(const char *str, size_t len) {

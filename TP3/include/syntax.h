@@ -1,5 +1,5 @@
-#ifndef TOKENS_H
-#define TOKENS_H
+#ifndef SYNTAX_H
+#define SYNTAX_H
 
 #include <stdint.h>
 #include <stddef.h>
@@ -79,7 +79,7 @@ typedef struct {
     StringView type;
     uint32_t paramCount;
     StringView signature;
-} Token;
+} SyntaxElement;
 
 StringView make_string_ref(const char *str, size_t len);
 StringView make_string_from_cstr(const char *str);

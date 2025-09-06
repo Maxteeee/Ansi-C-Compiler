@@ -1,16 +1,16 @@
 #include "../include/utils.h"
 #include <stdlib.h>
 
-void list_init(TokenList *list) {
+void list_init(SyntaxElementList *list) {
     list->items = NULL;
     list->length = 0;
     list->capacity = 0;
 }
 
-void list_push(TokenList *list, Token token) {
+void list_push(SyntaxElementList *list, SyntaxElement element) {
     if (list->length >= list->capacity) {
         size_t new_capacity = list->capacity == 0 ? 8 : list->capacity * 2;
-        Token *new_items = realloc(list->items, new_capacity * sizeof(Token));
+        SyntaxElement *new_items = realloc(list->items, new_capacity * sizeof(SyntaxElement));
         if (!new_items) {
             return;
         }
@@ -18,11 +18,11 @@ void list_push(TokenList *list, Token token) {
         list->capacity = new_capacity;
     }
     
-    list->items[list->length] = token;
+    list->items[list->length] = element;
     list->length++;
 }
 
-void list_free(TokenList *list) {
+void list_free(SyntaxElementList *list) {
     free(list->items);
     list->items = NULL;
     list->length = 0;
