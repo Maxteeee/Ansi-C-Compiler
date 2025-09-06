@@ -9,18 +9,18 @@
 #include "../include/general.h"
 #include "../include/syntax.h"
 #include "../include/utils.h"
+#include "../include/expressions.h"
 #include "../include/statements.h"
 #include "../include/functions.h"
 #include "../include/declarations.h"
 #include "../include/unrecognized.h"
-#include "../include/expressions.h"
 
 	/* Declaración de la funcion yylex del analizador léxico, necesaria para que la funcion yyparse del analizador sintáctico pueda invocarla cada vez que solicite un nuevo token */
 extern int yylex(void);
 	/* Declaracion de la función yyerror para reportar errores, necesaria para que la función yyparse del analizador sintáctico pueda invocarla para reportar un error */
 void yyerror(const char*);
 
-void initialize_syntax() {
+void initialize_syntax(void) {
     list_init(&list_statements);
     list_init(&list_functions);
     list_init(&list_declarations);

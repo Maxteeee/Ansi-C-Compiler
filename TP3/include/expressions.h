@@ -7,6 +7,8 @@
 
 extern SyntaxElementList list_expressions;
 
+SyntaxElement SE_make_expression(uint32_t kind, Location location, StringView lexeme);
+
 void expressions_print(FILE *out);
 const SyntaxElementList* expressions_list(void);
 

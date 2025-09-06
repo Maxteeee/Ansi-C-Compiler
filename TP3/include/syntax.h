@@ -89,16 +89,6 @@ typedef struct {
 StringView make_string_ref(const char *str, size_t len);
 StringView make_string_from_cstr(const char *str);
 
-// Helper constructors for unified SyntaxElement
-SyntaxElement SE_make_statement(uint32_t kind, Location location);
-SyntaxElement SE_make_expression(uint32_t kind, Location location, StringView lexeme);
-SyntaxElement SE_make_function(StringView name, uint32_t kind, StringView returnType, 
-                              InputElement *parameters, uint32_t paramCount, Location location);
-SyntaxElement SE_make_variable_declaration(StringView varType, InputElement *variables, 
-                                          uint32_t varCount, Location location);
-SyntaxElement SE_make_unrecognized(uint32_t kind, StringView lexeme, Location location);
-
-// Helper for InputElement
 InputElement IE_make_input_element(StringView type, StringView name);
 
 #endif

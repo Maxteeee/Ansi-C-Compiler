@@ -7,6 +7,8 @@
 
 extern SyntaxElementList list_statements;
 
+SyntaxElement SE_make_statement(uint32_t kind, Location location);
+
 void statements_print(FILE *out);
 const SyntaxElementList* statements_list(void);
 
