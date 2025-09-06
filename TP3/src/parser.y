@@ -22,12 +22,12 @@ void inicializar_syntax() {
     list_init(&syntax_list);
 }
 
-SyntaxElement make_syntax_element(category_t category, uint32_t kind, StringView lexeme, Location where) {
+SyntaxElement make_syntax_element(category_t category, uint32_t kind, StringView lexeme, Location location) {
     SyntaxElement se;
     se.category = category;
     se.kind = kind;
     se.lexeme = lexeme;
-    se.where = where;
+    se.location = location;
     se.type = make_string_from_cstr("");
     se.paramCount = 0;
     se.signature = make_string_from_cstr("");

@@ -72,7 +72,7 @@ typedef enum {
 } unrec_t;
 
 typedef struct {
-    Location where;
+    Location location;
     category_t category;
     uint32_t kind;
     StringView lexeme;
