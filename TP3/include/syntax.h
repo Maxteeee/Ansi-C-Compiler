@@ -72,16 +72,33 @@ typedef enum {
 } unrec_t;
 
 typedef struct {
-    Location location;
-    category_t category;
-    uint32_t kind;
-    StringView lexeme;
-    StringView type;
-    uint32_t paramCount;
-    StringView signature;
+    StringView type;     // Parameter/variable type: "int", "float", "long", etc.
+    StringView name;     // Parameter/variable name: "base", "exp", "x", etc.
+} InputElement;
+
+typedef struct {
+    Location location;           // line and column used everywhere
+    category_t category;         // Expression, Declaration, Statement, ExternalDefinition, Unrecognized
+    uint32_t kind;              // maps to the category-specific enum (e.g., stmt_t, func_t, expr_t, unrec_t)
+    StringView lexeme;          // textual form for identifiers, literals, raw tokens, function names
+    StringView returnType;      // return type for functions, variable type for declarations
+    InputElement *parameters;   // array of parameters (functions only), variables (declarations only)
+    uint32_t paramCount;        // number of parameters/variables (0 if not applicable)
 } SyntaxElement;
 
 StringView make_string_ref(const char *str, size_t len);
 StringView make_string_from_cstr(const char *str);
+
+// Helper constructors for unified SyntaxElement
+SyntaxElement SE_make_statement(uint32_t kind, Location location);
+SyntaxElement SE_make_expression(uint32_t kind, Location location, StringView lexeme);
+SyntaxElement SE_make_function(StringView name, uint32_t kind, StringView returnType, 
+                              InputElement *parameters, uint32_t paramCount, Location location);
+SyntaxElement SE_make_variable_declaration(StringView varType, InputElement *variables, 
+                                          uint32_t varCount, Location location);
+SyntaxElement SE_make_unrecognized(uint32_t kind, StringView lexeme, Location location);
+
+// Helper for InputElement
+InputElement IE_make_input_element(StringView type, StringView name);
 
 #endif

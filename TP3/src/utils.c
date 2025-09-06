@@ -23,6 +23,13 @@ void list_push(SyntaxElementList *list, SyntaxElement element) {
 }
 
 void list_free(SyntaxElementList *list) {
+    // Liberar arrays de parámetros para funciones y declaraciones
+    for (size_t i = 0; i < list->length; i++) {
+        if (list->items[i].parameters != NULL) {
+            free(list->items[i].parameters);
+        }
+    }
+    
     free(list->items);
     list->items = NULL;
     list->length = 0;
