@@ -6,30 +6,28 @@
 #include <string.h>
 
 
-#include "general.h"
-#include "tokens.h"
-#include "utils.h"
+#include "../include/general.h"
+#include "../include/sintaxis.h"
+#include "../include/utils.h"
+#include "../include/categorias/expresiones.h"
+#include "../include/categorias/sentencias.h"
+#include "../include/categorias/funciones.h"
+#include "../include/categorias/declaraciones.h"
+#include "../include/categorias/no_reconocido.h"
 
 	/* Declaración de la funcion yylex del analizador léxico, necesaria para que la funcion yyparse del analizador sintáctico pueda invocarla cada vez que solicite un nuevo token */
 extern int yylex(void);
 	/* Declaracion de la función yyerror para reportar errores, necesaria para que la función yyparse del analizador sintáctico pueda invocarla para reportar un error */
 void yyerror(const char*);
 
-TokenList token_list;
-
-void inicializar_tokens() {
-        // TODO separar en diferentes listas de tokens según categoria a imprimir
-    list_init(&token_list);
+void inicializar_sintaxis(void) {
+    iniciar_lista(&lista_sentencias);
+    iniciar_lista(&lista_funciones);
+    iniciar_lista(&lista_declaraciones);
+    iniciar_lista(&lista_no_reconocidos);
+    iniciar_lista(&lista_expresiones);
 }
 
-Token make_token(category_t category, uint32_t kind, StringView lexeme, Location where) {
-    Token t;
-    t.category = category;
-    t.kind = kind;
-    t.lexeme = lexeme;
-    t.where = where;
-    return t;
-}
 %}
 /* Fin de la sección de prólogo (declaraciones y definiciones de C y directivas del preprocesador) */
 
@@ -49,15 +47,39 @@ Token make_token(category_t category, uint32_t kind, StringView lexeme, Location
 %union {
     unsigned long unsigned_long_type;
     double double_type;
+    char char_type;
     char* str;
-    Token* token;
+    void* element;
 }
 
-        /* */
+        /* Tokens básicos */
 %token <unsigned_long_type> TOKEN_CONST
 %token <str> IDENTIFIER LITERAL_STRING
-%token INCR DEC
-// %token AND OR EQ NE LE GE
+
+/* Tokens de incremento/decremento */
+%token INC DEC
+
+/* Tokens de tipos de almacenamiento */
+%token AUTO EXTERN REGISTER STATIC TYPEDEF
+
+/* Tokens de tipos básicos */
+%token CHAR DOUBLE FLOAT INT LONG SHORT SIGNED UNSIGNED VOID
+
+/* Tokens de calificadores */
+%token CONST VOLATILE
+
+/* Tokens de estructuras */
+%token STRUCT UNION ENUM
+
+/* Tokens de control de flujo */
+%token IF ELSE SWITCH CASE DEFAULT
+%token DO FOR WHILE
+%token BREAK CONTINUE GOTO RETURN
+
+/* Tokens de operadores */
+%token SIZEOF
+%token LE GE EQ NE AND OR
+%token ASSIGN_ADD ASSIGN_SUB ASSIGN_MULT ASSIGN_DIV
 
 	/* */
 %type <unsigned_long_type> exp
@@ -95,85 +117,90 @@ exp
         : TOKEN_CONST {
                 char buf[64];
                 snprintf(buf, sizeof(buf), "%lu", $1);
-                Token t = make_token(CAT_EXPRESSION, EXPR_PRIMARY_CONST, make_string_from_cstr(buf),
-                                (Location){ yylloc.first_line, yylloc.first_column });
-                list_push(&token_list, t);
+                UnidadSintactica us = US_crear_expresion(EXPR_CONST,
+                                (Ubicacion){ yylloc.first_line, yylloc.first_column },
+                                crear_cadena_desde_cstr(buf));
+                agregar_elemento_lista(&lista_expresiones, us);
                 $$ = $1;
         }
         | IDENTIFIER {
-                Token t = make_token(CAT_EXPRESSION, EXPR_PRIMARY_ID,
-                                make_string_from_cstr($1),
-                                (Location){ yylloc.first_line, yylloc.first_column });
-                list_push(&token_list, t);
+                UnidadSintactica us = US_crear_expresion(EXPR_ID,
+                                (Ubicacion){ yylloc.first_line, yylloc.first_column },
+                                crear_cadena_desde_cstr($1));
+                agregar_elemento_lista(&lista_expresiones, us);
                 free($1);
                 $$ = 0;
         }
         | LITERAL_STRING {
-                Token t = make_token(CAT_EXPRESSION, EXPR_PRIMARY_STRING,
-                                make_string_from_cstr($1),
-                                (Location){ yylloc.first_line, yylloc.first_column });
-                list_push(&token_list, t);
+                UnidadSintactica us = US_crear_expresion(EXPR_STRING,
+                                (Ubicacion){ yylloc.first_line, yylloc.first_column },
+                                crear_cadena_desde_cstr($1));
+                agregar_elemento_lista(&lista_expresiones, us);
                 free($1);
                 $$ = 0;
         }
 
          /* Postfijos */
-        | exp INCR {
-                Token t = make_token(CAT_EXPRESSION, EXPR_POSTFIX_INC, make_string_from_cstr("++"),
-                                (Location){ yylloc.first_line, yylloc.first_column });
-                list_push(&token_list, t);
+        | exp INC {
+                UnidadSintactica us = US_crear_expresion(EXPR_POST_INC,
+                                (Ubicacion){ yylloc.first_line, yylloc.first_column },
+                                crear_cadena_desde_cstr("++"));
+                agregar_elemento_lista(&lista_expresiones, us);
                 $$ = $1 + 1;
         }
         | exp DEC {
-                Token t = make_token(CAT_EXPRESSION, EXPR_POSTFIX_DEC, make_string_from_cstr("--"),
-                                (Location){ yylloc.first_line, yylloc.first_column });
-                list_push(&token_list, t);
+                UnidadSintactica us = US_crear_expresion(EXPR_POST_DEC,
+                                (Ubicacion){ yylloc.first_line, yylloc.first_column },
+                                crear_cadena_desde_cstr("--"));
+                agregar_elemento_lista(&lista_expresiones, us);
                 $$ = $1 - 1;
         }
 
         /* Prefijos */
-        | INCR exp {
-                Token t = make_token(CAT_EXPRESSION, EXPR_UNARY_PRE_INC, make_string_from_cstr("++"),
-                                (Location){ yylloc.first_line, yylloc.first_column });
-                list_push(&token_list, t);
+        | INC exp {
+                UnidadSintactica us = US_crear_expresion(EXPR_PRE_INC,
+                                (Ubicacion){ yylloc.first_line, yylloc.first_column },
+                                crear_cadena_desde_cstr("++"));
+                agregar_elemento_lista(&lista_expresiones, us);
                 $$ = $2 + 1;
         }
         | DEC exp {
-                Token t = make_token(CAT_EXPRESSION, EXPR_UNARY_PRE_DEC, make_string_from_cstr("--"),
-                                (Location){ yylloc.first_line, yylloc.first_column });
-                list_push(&token_list, t);
+                UnidadSintactica us = US_crear_expresion(EXPR_PRE_DEC,
+                                (Ubicacion){ yylloc.first_line, yylloc.first_column },
+                                crear_cadena_desde_cstr("--"));
+                agregar_elemento_lista(&lista_expresiones, us);
                 $$ = $2 - 1;
         }
 
         /* Operadores aditivos */
         | exp '+' exp {
-                Token t = make_token(CAT_EXPRESSION, EXPR_ADD,
-                                make_string_from_cstr("+"),
-                                (Location){ yylloc.first_line, yylloc.first_column });
-                list_push(&token_list, t);
+                UnidadSintactica us = US_crear_expresion(EXPR_ADD,
+                                (Ubicacion){ yylloc.first_line, yylloc.first_column },
+                                crear_cadena_desde_cstr("+"));
+                agregar_elemento_lista(&lista_expresiones, us);
                 $$ = $1 + $3;
         }
         | exp '-' exp {
-                Token t = make_token(CAT_EXPRESSION, EXPR_ADD,
-                                make_string_from_cstr("-"),
-                                (Location){ yylloc.first_line, yylloc.first_column });
-                list_push(&token_list, t);
+                UnidadSintactica us = US_crear_expresion(EXPR_ADD,
+                                (Ubicacion){ yylloc.first_line, yylloc.first_column },
+                                crear_cadena_desde_cstr("-"));
+                agregar_elemento_lista(&lista_expresiones, us);
                 $$ = $1 - $3;
         }
 
         /* Operadores multiplicativos */
         | exp '*' exp {
-                Token t = make_token(CAT_EXPRESSION, EXPR_MULT,
-                                make_string_from_cstr("*"),
-                                (Location){ yylloc.first_line, yylloc.first_column });
-                list_push(&token_list, t);
+                UnidadSintactica us = US_crear_expresion(EXPR_MULT,
+                                (Ubicacion){ yylloc.first_line, yylloc.first_column },
+                                crear_cadena_desde_cstr("*"));
+                agregar_elemento_lista(&lista_expresiones, us);
                 $$ = $1 * $3;
         }
         | exp '/' exp {
-                Token t = make_token(CAT_EXPRESSION, EXPR_MULT,
-                                make_string_from_cstr("/"),
-                                (Location){ yylloc.first_line, yylloc.first_column });
-                list_push(&token_list, t);
+                UnidadSintactica us = US_crear_expresion(EXPR_MULT,
+                                (Ubicacion){ yylloc.first_line, yylloc.first_column },
+                                crear_cadena_desde_cstr("/"));
+                agregar_elemento_lista(&lista_expresiones, us);
                 $$ = $1 / $3;
         }
         ;
@@ -187,14 +214,14 @@ statement_terminator:	';' | '\n'
 
 int main(int argc, char *argv[]) {
         inicializarUbicacion();
-        list_init(&token_list);
+        inicializar_sintaxis();
 
         #if YYDEBUG
                 yydebug = 1;
         #endif
 
         while(1) {
-                printf("Ingrese una expresion aritmetica en notacion polaca inversa para resolver:\n");
+                printf("\nIngrese una expresion aritmetica en notacion polaca inversa para resolver:\n");
                 printf("(La funcion yyparse ha retornado con valor: %d)\n\n", yyparse());
                 /* Valor | Significado */
                 /*   0   | Análisis sintáctico exitoso (debido a un fin de entrada (EOF) indicado por el analizador léxico (yylex), ó bien a una invocación de la macro YYACCEPT) */

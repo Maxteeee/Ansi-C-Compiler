@@ -1,16 +1,16 @@
 #ifndef UTILS_H
 #define UTILS_H
 
-#include "./tokens.h"
+#include "./sintaxis.h"
 
 typedef struct {
-    Token *items;
-    size_t length;
-    size_t capacity;
-} TokenList;
+    UnidadSintactica *items;
+    size_t longitud;
+    size_t capacidad;
+} ListaUnidadSintactica;
 
-void list_init(TokenList *list);
-void list_push(TokenList *list, Token token);
-void list_free(TokenList *list);
+void iniciar_lista(ListaUnidadSintactica *lista);
+void agregar_elemento_lista(ListaUnidadSintactica *lista, UnidadSintactica elemento);
+void liberar_memoria_lista(ListaUnidadSintactica *lista);
 
 #endif
