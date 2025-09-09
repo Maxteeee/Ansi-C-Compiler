@@ -37,7 +37,7 @@ octdigito [0-7]
     /* 2. NO pueden hacerse comentarios sin sangría, ya que estos no se copian literalmente al archivo de salida del analizador léxico (scanner) generado (*.lex.yy.c) */
 %%
 
-    reinitialize_location();
+    reinicializarUbicacion();
 
 0[xX]{hexdigito}+ {
     yylloc.last_column += yyleng;
@@ -162,7 +162,7 @@ octdigito [0-7]
 
 \n {
         yylloc.first_line = yylloc.last_line += yyleng;
-        yylloc.first_column = yylloc.last_column = INITIAL_COLUMN;
+        yylloc.first_column = yylloc.last_column = INICIO_CONTEO_COLUMNA;
         return '\n';
     }
 

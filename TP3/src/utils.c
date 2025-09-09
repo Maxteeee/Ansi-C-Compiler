@@ -1,37 +1,37 @@
 #include "../include/utils.h"
 #include <stdlib.h>
 
-void list_init(SyntaxElementList *list) {
-    list->items = NULL;
-    list->length = 0;
-    list->capacity = 0;
+void iniciar_lista(ListaUnidadSintactica *lista) {
+    lista->items = NULL;
+    lista->longitud = 0;
+    lista->capacidad = 0;
 }
 
-void list_push(SyntaxElementList *list, SyntaxElement element) {
-    if (list->length >= list->capacity) {
-        size_t new_capacity = list->capacity == 0 ? 8 : list->capacity * 2;
-        SyntaxElement *new_items = realloc(list->items, new_capacity * sizeof(SyntaxElement));
+void agregar_elemento_lista(ListaUnidadSintactica *lista, UnidadSintactica elemento) {
+    if (lista->longitud >= lista->capacidad) {
+        size_t nueva_capacidad = lista->capacidad == 0 ? 8 : lista->capacidad * 2;
+        UnidadSintactica *new_items = realloc(lista->items, nueva_capacidad * sizeof(UnidadSintactica));
         if (!new_items) {
             return;
         }
-        list->items = new_items;
-        list->capacity = new_capacity;
+        lista->items = new_items;
+        lista->capacidad = nueva_capacidad;
     }
     
-    list->items[list->length] = element;
-    list->length++;
+    lista->items[lista->longitud] = elemento;
+    lista->longitud++;
 }
 
-void list_free(SyntaxElementList *list) {
+void liberar_memoria_lista(ListaUnidadSintactica *lista) {
     // Liberar arrays de parámetros para funciones y declaraciones
-    for (size_t i = 0; i < list->length; i++) {
-        if (list->items[i].parameters != NULL) {
-            free(list->items[i].parameters);
+    for (size_t i = 0; i < lista->longitud; i++) {
+        if (lista->items[i].parametros != NULL) {
+            free(lista->items[i].parametros);
         }
     }
     
-    free(list->items);
-    list->items = NULL;
-    list->length = 0;
-    list->capacity = 0;
+    free(lista->items);
+    lista->items = NULL;
+    lista->longitud = 0;
+    lista->capacidad = 0;
 }

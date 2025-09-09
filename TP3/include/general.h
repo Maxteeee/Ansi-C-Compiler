@@ -14,11 +14,11 @@ typedef struct YYLTYPE
   int last_column;
 } YYLTYPE;
 
-#define INITIAL_LINE 1
-#define INITIAL_COLUMN 1
+#define INICIO_CONTEO_LINEA 1
+#define INICIO_CONTEO_COLUMNA 1
 
-void pause_program(void);
-void initialize_location(void);
-void reinitialize_location(void);
+void pausa(void);
+void inicializarUbicacion(void);
+void reinicializarUbicacion(void);
 
 #endif

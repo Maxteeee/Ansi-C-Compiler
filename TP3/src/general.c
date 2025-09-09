@@ -7,19 +7,19 @@
 
 extern YYLTYPE yylloc;
 
-void pause_program(void)
+void pausa(void)
 {
     printf("Presione ENTER para continuar...\n");
     getchar();
 }
 
-void initialize_location(void)
+void inicializarUbicacion(void)
 {
-    yylloc.first_line = yylloc.last_line = INITIAL_LINE;
-    yylloc.first_column = yylloc.last_column = INITIAL_COLUMN;
+    yylloc.first_line = yylloc.last_line = INICIO_CONTEO_LINEA;
+    yylloc.first_column = yylloc.last_column = INICIO_CONTEO_COLUMNA;
 }
 
-void reinitialize_location(void)
+void reinicializarUbicacion(void)
 {
     yylloc.first_line = yylloc.last_line;
     yylloc.first_column = yylloc.last_column;
