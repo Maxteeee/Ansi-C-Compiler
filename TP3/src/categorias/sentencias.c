@@ -1,4 +1,4 @@
-#include "../include/sentencias.h"
+#include "../../include/categorias/sentencias.h"
 
 ListaUnidadSintactica lista_sentencias;
 

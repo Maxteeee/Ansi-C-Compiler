@@ -1,8 +1,8 @@
 #ifndef NO_RECONOCIDO_H
 #define NO_RECONOCIDO_H
 
-#include "./sintaxis.h"
-#include "./utils.h"
+#include "../sintaxis.h"
+#include "../utils.h"
 #include <stdio.h>
 
 extern ListaUnidadSintactica lista_no_reconocidos;

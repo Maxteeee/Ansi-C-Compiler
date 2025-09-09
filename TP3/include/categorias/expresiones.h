@@ -1,8 +1,8 @@
 #ifndef EXPRESIONES_H
 #define EXPRESIONES_H
 
-#include "./sintaxis.h"
-#include "./utils.h"
+#include "../sintaxis.h"
+#include "../utils.h"
 #include <stdio.h>
 
 extern ListaUnidadSintactica lista_expresiones;

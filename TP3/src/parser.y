@@ -9,11 +9,11 @@
 #include "../include/general.h"
 #include "../include/sintaxis.h"
 #include "../include/utils.h"
-#include "../include/expresiones.h"
-#include "../include/sentencias.h"
-#include "../include/funciones.h"
-#include "../include/declaraciones.h"
-#include "../include/no_reconocido.h"
+#include "../include/categorias/expresiones.h"
+#include "../include/categorias/sentencias.h"
+#include "../include/categorias/funciones.h"
+#include "../include/categorias/declaraciones.h"
+#include "../include/categorias/no_reconocido.h"
 
 	/* Declaración de la funcion yylex del analizador léxico, necesaria para que la funcion yyparse del analizador sintáctico pueda invocarla cada vez que solicite un nuevo token */
 extern int yylex(void);

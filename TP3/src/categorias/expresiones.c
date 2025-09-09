@@ -1,4 +1,4 @@
-#include "../include/expresiones.h"
+#include "../../include/categorias/expresiones.h"
 
 ListaUnidadSintactica lista_expresiones;
 

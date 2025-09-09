@@ -1,4 +1,4 @@
-#include "../include/declaraciones.h"
+#include "../../include/categorias/declaraciones.h"
 
 ListaUnidadSintactica lista_declaraciones;
 

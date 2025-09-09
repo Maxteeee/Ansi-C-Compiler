@@ -1,8 +1,8 @@
 #ifndef DECLARACIONES_H
 #define DECLARACIONES_H
 
-#include "./sintaxis.h"
-#include "./utils.h"
+#include "../sintaxis.h"
+#include "../utils.h"
 #include <stdio.h>
 
 extern ListaUnidadSintactica lista_declaraciones;

@@ -1,8 +1,8 @@
 #ifndef SENTENCIAS_H
 #define SENTENCIAS_H
 
-#include "./sintaxis.h"
-#include "./utils.h"
+#include "../sintaxis.h"
+#include "../utils.h"
 #include <stdio.h>
 
 extern ListaUnidadSintactica lista_sentencias;

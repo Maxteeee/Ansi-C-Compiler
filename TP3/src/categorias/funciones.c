@@ -1,4 +1,4 @@
-#include "../include/funciones.h"
+#include "../../include/categorias/funciones.h"
 
 ListaUnidadSintactica lista_funciones;
 

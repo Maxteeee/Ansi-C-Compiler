@@ -1,4 +1,4 @@
-#include "../include/no_reconocido.h"
+#include "../../include/categorias/no_reconocido.h"
 
 ListaUnidadSintactica lista_no_reconocidos;
 

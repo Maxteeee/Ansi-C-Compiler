@@ -1,8 +1,8 @@
 #ifndef FUNCIONES_H
 #define FUNCIONES_H
 
-#include "./sintaxis.h"
-#include "./utils.h"
+#include "../sintaxis.h"
+#include "../utils.h"
 #include <stdio.h>
 
 extern ListaUnidadSintactica lista_funciones;
