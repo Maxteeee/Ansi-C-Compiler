@@ -5,15 +5,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-
-#include "../include/general.h"
 #include "../include/sintaxis.h"
+#include "../include/general.h"
 #include "../include/utils.h"
-#include "../include/categorias/expresiones.h"
-#include "../include/categorias/sentencias.h"
-#include "../include/categorias/funciones.h"
 #include "../include/categorias/declaraciones.h"
-#include "../include/categorias/no_reconocido.h"
+#include "../include/categorias/funciones.h"
 
 	/* Declaración de la funcion yylex del analizador léxico, necesaria para que la funcion yyparse del analizador sintáctico pueda invocarla cada vez que solicite un nuevo token */
 extern int yylex(void);
@@ -21,12 +17,11 @@ extern int yylex(void);
 void yyerror(const char*);
 
 void inicializar_sintaxis(void) {
-    iniciar_lista(&lista_sentencias);
-    iniciar_lista(&lista_funciones);
     iniciar_lista(&lista_declaraciones);
-    iniciar_lista(&lista_no_reconocidos);
-    iniciar_lista(&lista_expresiones);
+    iniciar_lista(&lista_funciones);
 }
+
+extern FILE* yyin;
 
 %}
 /* Fin de la sección de prólogo (declaraciones y definiciones de C y directivas del preprocesador) */
@@ -49,12 +44,7 @@ void inicializar_sintaxis(void) {
     double double_type;
     char char_type;
     char* str;
-    void* element;
 }
-
-        /* Tokens básicos */
-%token <unsigned_long_type> TOKEN_CONST
-%token <str> IDENTIFIER LITERAL_STRING
 
 /* Tokens de incremento/decremento */
 %token INC DEC
@@ -81,8 +71,11 @@ void inicializar_sintaxis(void) {
 %token LE GE EQ NE AND OR
 %token ASSIGN_ADD ASSIGN_SUB ASSIGN_MULT ASSIGN_DIV
 
-	/* */
-%type <unsigned_long_type> exp
+%token TOKEN_CONST LITERAL_STRING
+
+%token <str> IDENTIFIER
+%type <str> tipo_basico
+%type <str> lista_identificadores
 
 /* Precedencia y asociatividad de operadores*/
 %right '=' ASSIGN_ADD ASSIGN_SUB ASSIGN_MULT ASSIGN_DIV
@@ -101,111 +94,114 @@ void inicializar_sintaxis(void) {
 /* Fin de la sección de declaraciones de Bison */
 
 /* Inicio de la sección de reglas gramaticales */
+
 %%
 
 input
-        : /* intencionalmente se deja el resto de esta línea vacía: es la producción nula */
-        | input line
-        ;
+    : /* vacío */
+    | input line
+    ;
 
 line
-        : '\n'
-        | exp '\n'  { printf ("El resultado de la expresion es: %lu\n", $1); YYACCEPT; } /* la macro 'YYACEPT;' produce que la función yyparse() retorne inmediatamente con valor 0 */
-        ;
+    : '\n'
+    | exp '\n'
+    | declaracion '\n'
+    ;
 
 exp
-        : TOKEN_CONST {
-                char buf[64];
-                snprintf(buf, sizeof(buf), "%lu", $1);
-                UnidadSintactica us = US_crear_expresion(EXPR_CONST,
-                                (Ubicacion){ yylloc.first_line, yylloc.first_column },
-                                crear_cadena_desde_cstr(buf));
-                agregar_elemento_lista(&lista_expresiones, us);
-                $$ = $1;
-        }
-        | IDENTIFIER {
-                UnidadSintactica us = US_crear_expresion(EXPR_ID,
-                                (Ubicacion){ yylloc.first_line, yylloc.first_column },
-                                crear_cadena_desde_cstr($1));
-                agregar_elemento_lista(&lista_expresiones, us);
-                free($1);
-                $$ = 0;
-        }
-        | LITERAL_STRING {
-                UnidadSintactica us = US_crear_expresion(EXPR_STRING,
-                                (Ubicacion){ yylloc.first_line, yylloc.first_column },
-                                crear_cadena_desde_cstr($1));
-                agregar_elemento_lista(&lista_expresiones, us);
-                free($1);
-                $$ = 0;
-        }
+    : primary_exp
+    | exp INC
+    | exp DEC
+    | INC exp
+    | DEC exp
+    | exp '+' exp
+    | exp '-' exp
+    | exp '*' exp
+    | exp '/' exp
+    | exp '<' exp
+    | exp '>' exp
+    | exp LE exp
+    | exp GE exp
+    | exp EQ exp
+    | exp NE exp
+    | exp AND exp
+    | exp OR exp
+    | exp '=' exp
+    | exp ASSIGN_ADD exp
+    | exp ASSIGN_SUB exp
+    | exp ASSIGN_MULT exp
+    | exp ASSIGN_DIV exp
+    | exp '(' argument_list_opt ')'
+    ;
 
-         /* Postfijos */
-        | exp INC {
-                UnidadSintactica us = US_crear_expresion(EXPR_POST_INC,
-                                (Ubicacion){ yylloc.first_line, yylloc.first_column },
-                                crear_cadena_desde_cstr("++"));
-                agregar_elemento_lista(&lista_expresiones, us);
-                $$ = $1 + 1;
-        }
-        | exp DEC {
-                UnidadSintactica us = US_crear_expresion(EXPR_POST_DEC,
-                                (Ubicacion){ yylloc.first_line, yylloc.first_column },
-                                crear_cadena_desde_cstr("--"));
-                agregar_elemento_lista(&lista_expresiones, us);
-                $$ = $1 - 1;
-        }
+argument_list_opt
+    : /* vacío */
+    | argument_list
+    ;
 
-        /* Prefijos */
-        | INC exp {
-                UnidadSintactica us = US_crear_expresion(EXPR_PRE_INC,
-                                (Ubicacion){ yylloc.first_line, yylloc.first_column },
-                                crear_cadena_desde_cstr("++"));
-                agregar_elemento_lista(&lista_expresiones, us);
-                $$ = $2 + 1;
-        }
-        | DEC exp {
-                UnidadSintactica us = US_crear_expresion(EXPR_PRE_DEC,
-                                (Ubicacion){ yylloc.first_line, yylloc.first_column },
-                                crear_cadena_desde_cstr("--"));
-                agregar_elemento_lista(&lista_expresiones, us);
-                $$ = $2 - 1;
-        }
+argument_list
+    : exp
+    | argument_list ',' exp
+    ;
 
-        /* Operadores aditivos */
-        | exp '+' exp {
-                UnidadSintactica us = US_crear_expresion(EXPR_ADD,
-                                (Ubicacion){ yylloc.first_line, yylloc.first_column },
-                                crear_cadena_desde_cstr("+"));
-                agregar_elemento_lista(&lista_expresiones, us);
-                $$ = $1 + $3;
-        }
-        | exp '-' exp {
-                UnidadSintactica us = US_crear_expresion(EXPR_ADD,
-                                (Ubicacion){ yylloc.first_line, yylloc.first_column },
-                                crear_cadena_desde_cstr("-"));
-                agregar_elemento_lista(&lista_expresiones, us);
-                $$ = $1 - $3;
-        }
+primary_exp
+    : TOKEN_CONST
+    | IDENTIFIER
+    | LITERAL_STRING
+    | '(' exp ')'
+    ;
 
-        /* Operadores multiplicativos */
-        | exp '*' exp {
-                UnidadSintactica us = US_crear_expresion(EXPR_MULT,
-                                (Ubicacion){ yylloc.first_line, yylloc.first_column },
-                                crear_cadena_desde_cstr("*"));
-                agregar_elemento_lista(&lista_expresiones, us);
-                $$ = $1 * $3;
+/* ------------------ DECLARACIONES DE VARIABLES ------------------ */
+declaracion
+    : tipo_basico lista_identificadores ';' {
+        ElementoEntrada* listaVars = (ElementoEntrada*) $2;
+        int cantidad = 0;
+        while (listaVars[cantidad].nombre != NULL) cantidad++;
+        for (int i = 0; i < cantidad; i++) {
+            listaVars[i].tipo = strdup($1);
         }
-        | exp '/' exp {
-                UnidadSintactica us = US_crear_expresion(EXPR_MULT,
-                                (Ubicacion){ yylloc.first_line, yylloc.first_column },
-                                crear_cadena_desde_cstr("/"));
-                agregar_elemento_lista(&lista_expresiones, us);
-                $$ = $1 / $3;
-        }
-        ;
+        UnidadSintactica us = US_crear_declaracion_variable(
+            $1, listaVars, cantidad,
+            (Ubicacion){ yylloc.first_line, yylloc.first_column }
+        );
+        agregar_elemento_lista(&lista_declaraciones, us);
+        free($1);
+    }
+    ;
 
-statement_terminator:	';' | '\n'
+tipo_basico
+    : INT      { $$ = strdup("int"); }
+    | FLOAT    { $$ = strdup("float"); }
+    | CHAR     { $$ = strdup("char"); }
+    | DOUBLE   { $$ = strdup("double"); }
+    | LONG     { $$ = strdup("long"); }
+    | SHORT    { $$ = strdup("short"); }
+    | SIGNED   { $$ = strdup("signed"); }
+    | UNSIGNED { $$ = strdup("unsigned"); }
+    | VOID     { $$ = strdup("void"); }
+    ;
+
+lista_identificadores
+    : IDENTIFIER {
+        ElementoEntrada* arr = malloc(2 * sizeof(ElementoEntrada));
+        arr[0].nombre = strdup($1);
+        arr[0].tipo = NULL;
+        arr[1].nombre = NULL;
+        $$ = (char*) arr;
+        free($1);
+    }
+    | lista_identificadores ',' IDENTIFIER {
+        ElementoEntrada* arr = (ElementoEntrada*) $1;
+        int count = 0;
+        while (arr[count].nombre != NULL) count++;
+        arr = realloc(arr, (count + 2) * sizeof(ElementoEntrada));
+        arr[count].nombre = strdup($3);
+        arr[count].tipo = NULL;
+        arr[count + 1].nombre = NULL;
+        $$ = (char*) arr;
+        free($3);
+    }
+    ;
 
 %%
 /* Fin de la sección de reglas gramaticales */
@@ -213,24 +209,33 @@ statement_terminator:	';' | '\n'
 /* Inicio de la sección de epílogo (código de usuario) */
 
 int main(int argc, char *argv[]) {
-        inicializarUbicacion();
-        inicializar_sintaxis();
+    if (argc < 2) {
+        fprintf(stderr, "Uso: %s <archivo de entrada>\n", argv[0]);
+        return 1;
+    }
 
-        #if YYDEBUG
-                yydebug = 1;
-        #endif
+    FILE *entrada = fopen(argv[1], "r");
+    if (!entrada) {
+        perror("Error al abrir el archivo de entrada");
+        return 1;
+    }
+    yyin = entrada;
 
-        while(1) {
-                printf("\nIngrese una expresion aritmetica en notacion polaca inversa para resolver:\n");
-                printf("(La funcion yyparse ha retornado con valor: %d)\n\n", yyparse());
-                /* Valor | Significado */
-                /*   0   | Análisis sintáctico exitoso (debido a un fin de entrada (EOF) indicado por el analizador léxico (yylex), ó bien a una invocación de la macro YYACCEPT) */
-                /*   1   | Fallo en el análisis sintáctico (debido a un error en el análisis sintáctico del que no se pudo recuperar, ó bien a una invocación de la macro YYABORT) */
-                /*   2   | Fallo en el análisis sintáctico (debido a un agotamiento de memoria) */
-        }
+    inicializarUbicacion();
+    inicializar_sintaxis();
 
-        pausa();
-        return 0;
+    yyparse();
+
+    FILE *salida = stdout;
+
+    imprimir_declaraciones(salida);
+    fprintf(salida, "\n");
+    imprimir_funciones(salida);
+
+    liberar_memoria_lista(&lista_declaraciones);
+    liberar_memoria_lista(&lista_funciones);
+
+    return 0;
 }
 
 	/* Definición de la funcion yyerror para reportar errores, necesaria para que la funcion yyparse del analizador sintáctico pueda invocarla para reportar un error */

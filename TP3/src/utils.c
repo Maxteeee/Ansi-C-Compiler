@@ -23,15 +23,49 @@ void agregar_elemento_lista(ListaUnidadSintactica *lista, UnidadSintactica eleme
 }
 
 void liberar_memoria_lista(ListaUnidadSintactica *lista) {
-    // Liberar arrays de parámetros para funciones y declaraciones
     for (size_t i = 0; i < lista->longitud; i++) {
-        if (lista->items[i].parametros != NULL) {
-            free(lista->items[i].parametros);
+        UnidadSintactica *us = &lista->items[i];
+
+        // liberar tipoRetorno y lexema
+        if (us->tipoRetorno) free(us->tipoRetorno);
+        if (us->lexema) free(us->lexema);
+
+        // liberar parametros
+        if (us->parametros) {
+            for (uint32_t j = 0; j < us->cantidadParametros; j++) {
+                if (us->parametros[j].nombre) free(us->parametros[j].nombre);
+                if (us->parametros[j].tipo) free(us->parametros[j].tipo);
+            }
+            free(us->parametros);
         }
     }
-    
     free(lista->items);
     lista->items = NULL;
     lista->longitud = 0;
     lista->capacidad = 0;
 }
+
+/*
+
+void liberar_memoria_lista(ListaUnidadSintactica *lista) {
+    for (size_t i = 0; i < lista->longitud; i++) {
+        UnidadSintactica *us = &lista->items[i];
+
+        if (us->lexema) free(us->lexema);
+        if (us->tipoRetorno) free(us->tipoRetorno);
+
+        for (uint32_t j = 0; j < us->cantidadParametros; j++) {
+            free(us->parametros[j].nombre);
+            free(us->parametros[j].tipo);
+        }
+
+        free(us->parametros);
+    }
+
+    free(lista->items);
+    lista->items = NULL;
+    lista->longitud = 0;
+    lista->capacidad = 0;
+}
+
+*/

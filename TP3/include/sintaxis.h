@@ -3,16 +3,12 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include <string.h>
 
 typedef struct {
     uint32_t linea;
     uint32_t columna;
 } Ubicacion;
-
-typedef struct {
-    const char *datos;
-    size_t longitud;
-} StringView;
 
 typedef enum {
     CAT_EXPRESION,
@@ -72,21 +68,19 @@ typedef enum {
 } no_rec_t;
 
 typedef struct {
-    StringView tipo;     // Tipo de parámetro/variable: "int", "float", "long", etc.
-    StringView nombre;     // Nombre de parámetro/variable: "base", "exp", "x", etc.
+    char* tipo;     // Tipo de parámetro/variable: "int", "float", "long", etc.
+    char*  nombre;     // Nombre de parámetro/variable: "base", "exp", "x", etc.
 } ElementoEntrada;
 
 typedef struct {
     Ubicacion ubicacion;           // línea y columna usadas en todas partes
     categoria_t categoria;         // Expresión, Declaración, Sentencia, DefiniciónExterna, NoReconocido
     uint32_t tipo;              // mapea al enum específico de la categoría (ej., sent_t, func_t, expr_t, no_rec_t)
-    StringView lexema;          // forma textual para identificadores, literales, tokens crudos, nombres de función
-    StringView tipoRetorno;      // tipo de retorno para funciones, tipo de variable para declaraciones
+    char* lexema;          // forma textual para identificadores, literales, tokens crudos, nombres de función
+    char* tipoRetorno;      // tipo de retorno para funciones, tipo de variable para declaraciones
     ElementoEntrada *parametros;   // array de parámetros (solo funciones), variables (solo declaraciones)
     uint32_t cantidadParametros;        // número de parámetros/variables (0 si no aplica) - Ver si hace falta o lo podemos eliminar
 } UnidadSintactica;
 
-StringView crear_referencia_cadena(const char *cadena, size_t longitud);
-StringView crear_cadena_desde_cstr(const char *cadena);
 
 #endif
