@@ -25,6 +25,7 @@ ElementoEntrada EE_crear_elemento_entrada(char* tipo, char*  nombre) {
     return ee;
 }
 
+// Usa operadores ternarios, opcional: Cambiar por ifs para el grupo
 void imprimir_funciones(FILE *out) {
     fprintf(out, "* Listado de funciones declaradas o definidas:\n");
 
@@ -38,19 +39,16 @@ void imprimir_funciones(FILE *out) {
     for (size_t i = 0; i < lista_funciones.longitud; i++) {
         UnidadSintactica us = lista_funciones.items[i];
 
-        // Solo funciones (definiciones o prototipos)
         if (us.categoria != CAT_DEFINICION_EXTERNA) {
             continue;
         }
 
         hay_funciones = 1;
 
-        // Determinar si es prototipo o definición
         const char* tipo_func = (us.tipo == FUNC_PROTOTIPO) ? "declaracion" : "definicion";
 
         fprintf(out, "%s: %s, input: ", us.lexema, tipo_func);
 
-        // Parámetros
         if (us.parametros == NULL || us.cantidadParametros == 0) {
             fprintf(out, "void");
         } else {
@@ -65,7 +63,6 @@ void imprimir_funciones(FILE *out) {
             }
         }
 
-        // Tipo de retorno
         fprintf(out, ", retorna: %s, linea %u\n",
                 (us.tipoRetorno != NULL) ? us.tipoRetorno : "-",
                 us.ubicacion.linea);

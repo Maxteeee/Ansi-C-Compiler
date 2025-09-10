@@ -18,6 +18,7 @@ UnidadSintactica US_crear_declaracion_variable(char* tipoVariable, ElementoEntra
     return us;
 }
 
+// Usa operadores ternarios, opcional: Cambiar por ifs para el grupo
 void imprimir_declaraciones(FILE *out) {
     fprintf(out, "* Listado de variables declaradas (tipo de dato y numero de linea):\n");
 
@@ -31,7 +32,6 @@ void imprimir_declaraciones(FILE *out) {
     for (size_t i = 0; i < lista_declaraciones.longitud; i++) {
         UnidadSintactica us = lista_declaraciones.items[i];
 
-        // Solo imprimimos variables (declaraciones)
         if (us.categoria != CAT_DECLARACION) {
             continue;
         }

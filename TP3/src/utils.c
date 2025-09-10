@@ -26,7 +26,6 @@ void liberar_memoria_lista(ListaUnidadSintactica *lista) {
     for (size_t i = 0; i < lista->longitud; i++) {
         UnidadSintactica *us = &lista->items[i];
 
-        // liberar tipoRetorno y lexema
         if (us->tipoRetorno) free(us->tipoRetorno);
         if (us->lexema) free(us->lexema);
 
@@ -44,28 +43,3 @@ void liberar_memoria_lista(ListaUnidadSintactica *lista) {
     lista->longitud = 0;
     lista->capacidad = 0;
 }
-
-/*
-
-void liberar_memoria_lista(ListaUnidadSintactica *lista) {
-    for (size_t i = 0; i < lista->longitud; i++) {
-        UnidadSintactica *us = &lista->items[i];
-
-        if (us->lexema) free(us->lexema);
-        if (us->tipoRetorno) free(us->tipoRetorno);
-
-        for (uint32_t j = 0; j < us->cantidadParametros; j++) {
-            free(us->parametros[j].nombre);
-            free(us->parametros[j].tipo);
-        }
-
-        free(us->parametros);
-    }
-
-    free(lista->items);
-    lista->items = NULL;
-    lista->longitud = 0;
-    lista->capacidad = 0;
-}
-
-*/
