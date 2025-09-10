@@ -1,0 +1,11 @@
+* Listado de variables declaradas (tipo de dato y numero de linea):
+acumulador: float, linea 1
+i: unsigned, linea 2
+j: unsigned, linea 2
+a: unsigned, linea 2
+b: int, linea 3
+
+* Listado de funciones declaradas o definidas:
+potencia: declaracion, input: float base, long exp, retorna: float, linea 5
+rutina: declaracion, input: int x, retorna: void, linea 6
+suma: declaracion, input: double a, double b, retorna: double, linea 7

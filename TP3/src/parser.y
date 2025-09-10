@@ -11,6 +11,8 @@
 #include "../include/utils.h"
 #include "../include/categorias/declaraciones.h"
 #include "../include/categorias/funciones.h"
+#include "../include/categorias/sentencias.h"
+#include "../include/categorias/no_reconocido.h"
 
 
    /* Declaración de la funcion yylex del analizador léxico, necesaria para que la funcion yyparse del analizador sintáctico pueda invocarla cada vez que solicite un nuevo token */
@@ -22,6 +24,8 @@ void yyerror(const char*);
 void inicializar_sintaxis(void) {
    iniciar_lista(&lista_declaraciones);
    iniciar_lista(&lista_funciones);
+   iniciar_lista(&lista_sentencias);
+   iniciar_lista(&lista_no_reconocidos);
 }
 
 
@@ -336,6 +340,8 @@ int main(int argc, char *argv[]) {
 
    liberar_memoria_lista(&lista_declaraciones);
    liberar_memoria_lista(&lista_funciones);
+   liberar_memoria_lista(&lista_sentencias);
+   liberar_memoria_lista(&lista_no_reconocidos);
 
 
    return 0;
