@@ -100,7 +100,7 @@ extern FILE* yyin;
 %token <str> IDENTIFIER
 %type <str> tipo_basico modificador_opcional tipo_primario
 %type <str> lista_identificadores
-%type <ptr> asignacion_opt exp
+%type <ptr> asignacion_opt exp declarador
 
 
 %type <ptr> parametros_opt lista_parametros parametro
@@ -201,21 +201,31 @@ primary_exp
 
 /* ------------------ DECLARACIONES DE VARIABLES ------------------ */
 declaracion
-   : tipo_basico lista_identificadores ';' {
-       ElementoEntrada* listaVars = (ElementoEntrada*) $2;
-       int cantidad = 0;
-       while (listaVars[cantidad].nombre != NULL) cantidad++;
-       for (int i = 0; i < cantidad; i++) {
-           listaVars[i].tipo = strdup($1);
-       }
-       UnidadSintactica us = US_crear_declaracion_variable(
-           $1, listaVars, cantidad,
-           (Ubicacion){ yylloc.first_line, yylloc.first_column }
-       );
-       agregar_elemento_lista(&lista_declaraciones, us);
-       free($1);
-   }
-   ;
+  : tipo_basico lista_identificadores ';' {
+      ElementoEntrada** listaVars = (ElementoEntrada**)$2;
+      int cantidad = 0;
+      while (listaVars[cantidad] != NULL) cantidad++;
+
+      for (int i = 0; i < cantidad; i++) {
+          listaVars[i]->tipo = strdup($1);
+      }
+
+      // Creamos un array contiguo de ElementoEntrada para US_crear_declaracion_variable
+      ElementoEntrada* vars_contiguos = malloc(sizeof(ElementoEntrada) * cantidad);
+      for (int i = 0; i < cantidad; i++) {
+          vars_contiguos[i] = *(listaVars[i]); // copia el struct
+          free(listaVars[i]);                  // liberamos puntero individual
+      }
+      free(listaVars); // liberamos el array de punteros
+
+      UnidadSintactica us = US_crear_declaracion_variable(
+          $1, vars_contiguos, cantidad,
+          (Ubicacion){ yylloc.first_line, yylloc.first_column }
+      );
+      agregar_elemento_lista(&lista_declaraciones, us);
+      free($1);
+  }
+  ;
 
 tipo_basico
     : modificador_opcional tipo_primario {
@@ -251,26 +261,32 @@ tipo_primario
 
 
 lista_identificadores
-   : IDENTIFIER asignacion_opt{
-       ElementoEntrada* arr = malloc(2 * sizeof(ElementoEntrada));
-       arr[0].nombre = strdup($1);
-       arr[0].tipo = NULL;
-       arr[1].nombre = NULL;
-       $$ = (char*) arr;
-       free($1);
-   }
-   | lista_identificadores ',' IDENTIFIER {
-       ElementoEntrada* arr = (ElementoEntrada*) $1;
-       int count = 0;
-       while (arr[count].nombre != NULL) count++;
-       arr = realloc(arr, (count + 2) * sizeof(ElementoEntrada));
-       arr[count].nombre = strdup($3);
-       arr[count].tipo = NULL;
-       arr[count + 1].nombre = NULL;
-       $$ = (char*) arr;
-       free($3);
-   }
-   ;
+  : declarador {
+      ElementoEntrada** arr = malloc(2 * sizeof(ElementoEntrada*));
+      arr[0] = $1;
+      arr[1] = NULL;
+      $$ = (void*) arr;
+  }
+  | lista_identificadores ',' declarador {
+      ElementoEntrada** arr = (ElementoEntrada**)$1;
+      int count = 0;
+      while (arr[count] != NULL) count++;
+      arr = realloc(arr, (count + 2) * sizeof(ElementoEntrada*));
+      arr[count] = $3;
+      arr[count + 1] = NULL;
+      $$ = (void*) arr;
+  }
+  ;
+
+declarador
+  : IDENTIFIER asignacion_opt {
+      ElementoEntrada* e = malloc(sizeof(ElementoEntrada));
+      e->nombre = strdup($1);
+      e->tipo = NULL;    // Se asignará luego en declaracion
+      $$ = e;
+      free($1);
+  }
+  ;
 
 asignacion_opt
    : { $$ = NULL; }
