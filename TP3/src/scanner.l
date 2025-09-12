@@ -180,6 +180,7 @@ octdigito [0-7]
     }
 }
 
+
     /* Reglas por defecto de Flex: */
         /* <*>.|\n { ECHO; } */
             /* (ECHO; escribe yytext en la salida del escáner: FILE* yyout (variable global a la cual por defecto se le asigna stdout)) */

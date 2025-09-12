@@ -104,6 +104,13 @@ extern FILE* yyin;
 
 %type <ptr> parametros_opt lista_parametros parametro
 
+%type <ptr> sentencia
+%type <ptr> sentencia_expr sentencia_compuesta
+%type <ptr> sentencia_if sentencia_switch
+%type <ptr> sentencia_while sentencia_do_while sentencia_for
+%type <ptr> sentencia_case sentencia_default
+%type <ptr> sentencia_continue sentencia_break sentencia_return 
+%type <ptr> lista_sentencias_opt lista_sentencias sentencia_expr_opt exp_opt
 
 /* Precedencia y asociatividad de operadores*/
 %right '=' ASSIGN_ADD ASSIGN_SUB ASSIGN_MULT ASSIGN_DIV
@@ -136,15 +143,13 @@ input
    | input line
    ;
 
-
-line
-   : '\n'
-   | declaracion '\n'
-   | prototipo_funcion '\n'
-   | exp '\n'
-   ;
-
-
+line 
+    : '\n'
+    | declaracion'\n' 
+    | prototipo_funcion '\n'
+      | sentencia '\n'
+    | exp  '\n'
+ ;
 exp
    : primary_exp
    | exp INC
@@ -301,6 +306,167 @@ lista_parametros
        $$ = (void*) arr;
    }
    ;
+
+/* ------------------ SENTENCIAS ------------------ */
+
+
+sentencia
+   : sentencia_expr
+   | sentencia_compuesta
+   | sentencia_if
+   | sentencia_switch
+   | sentencia_while
+   | sentencia_do_while
+   | sentencia_for
+   | sentencia_case
+   | sentencia_default
+   | sentencia_continue
+   | sentencia_break
+   | sentencia_return
+   ;
+
+sentencia_expr
+   : exp ';' {
+       UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
+       *us = US_crear_sentencia(SENT_EXPR, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       agregar_elemento_lista(&lista_sentencias, *us);
+       $$ = us;
+   }
+   ;
+
+sentencia_compuesta
+   : '{' lista_sentencias_opt '}' {
+       UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
+       *us = US_crear_sentencia(SENT_COMPUESTA, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       agregar_elemento_lista(&lista_sentencias, *us);
+       $$ = us;
+   }
+   ;
+   
+lista_sentencias_opt
+   : /* vacío */
+   | lista_sentencias
+   ;
+
+lista_sentencias
+   : sentencia
+   | lista_sentencias sentencia
+   ;
+
+sentencia_if
+   : IF '(' exp ')' sentencia {
+       UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
+       *us = US_crear_sentencia(SENT_IF, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       agregar_elemento_lista(&lista_sentencias, *us);
+       $$ = us;
+   }
+   | IF '(' exp ')' sentencia ELSE sentencia {
+       UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
+       *us = US_crear_sentencia(SENT_IF_ELSE, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       agregar_elemento_lista(&lista_sentencias, *us);
+       $$ = us;
+   }
+   ;
+
+sentencia_switch
+   : SWITCH '(' exp ')' sentencia {
+       UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
+       *us = US_crear_sentencia(SENT_SWITCH, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       agregar_elemento_lista(&lista_sentencias, *us);
+       $$ = us;
+   }
+   ;
+
+sentencia_while
+   : WHILE '(' exp ')' sentencia {
+       UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
+       *us = US_crear_sentencia(SENT_WHILE, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       agregar_elemento_lista(&lista_sentencias, *us);
+       $$ = us;
+   }
+   ;
+
+sentencia_do_while
+   : DO sentencia WHILE '(' exp ')' ';' {
+       UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
+       *us = US_crear_sentencia(SENT_DO_WHILE, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       agregar_elemento_lista(&lista_sentencias, *us);
+       $$ = us;
+   }
+   ;
+
+sentencia_for
+   : FOR '(' exp_opt ';' exp_opt ';' exp_opt ')' sentencia {
+       UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
+       *us = US_crear_sentencia(SENT_FOR, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       agregar_elemento_lista(&lista_sentencias, *us);
+       $$ = us;
+   }
+   ;
+
+sentencia_expr_opt
+   : /* vacío */
+   | sentencia_expr
+   ;
+
+exp_opt
+   : /* vacío */
+   | exp
+   ;
+
+sentencia_case
+   : CASE TOKEN_CONST ':' sentencia {
+       UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
+       *us = US_crear_sentencia(SENT_CASE, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       agregar_elemento_lista(&lista_sentencias, *us);
+       $$ = us;
+   }
+   ;
+
+sentencia_default
+   : DEFAULT ':' sentencia {
+       UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
+       *us = US_crear_sentencia(SENT_DEFAULT, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       agregar_elemento_lista(&lista_sentencias, *us);
+       $$ = us;
+   }
+   ;
+
+sentencia_continue
+   : CONTINUE ';' {
+       UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
+       *us = US_crear_sentencia(SENT_CONTINUE, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       agregar_elemento_lista(&lista_sentencias, *us);
+       $$ = us;
+   }
+   ;
+
+sentencia_break
+   : BREAK ';' {
+       UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
+       *us = US_crear_sentencia(SENT_BREAK, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       agregar_elemento_lista(&lista_sentencias, *us);
+       $$ = us;
+   }
+   ;
+
+sentencia_return
+   : RETURN ';' {
+       UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
+       *us = US_crear_sentencia(SENT_RETURN, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       agregar_elemento_lista(&lista_sentencias, *us);
+       $$ = us;
+   }
+   | RETURN exp ';' {
+       UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
+       *us = US_crear_sentencia(SENT_RETURN, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       agregar_elemento_lista(&lista_sentencias, *us);
+       $$=us;
+}
+
+
+
+
 %%
 /* Fin de la sección de reglas gramaticales */
 
@@ -334,8 +500,10 @@ int main(int argc, char *argv[]) {
 
 
    imprimir_declaraciones(salida);
-    fprintf(salida, "\n");
-    imprimir_funciones(salida);
+   fprintf(salida, "\n");
+   imprimir_funciones(salida);
+   fprintf(salida, "\n");
+   imprimir_sentencias(salida);
 
 
    liberar_memoria_lista(&lista_declaraciones);
