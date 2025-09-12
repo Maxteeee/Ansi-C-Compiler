@@ -1,8 +1,0 @@
-* Listado de variables declaradas (tipo de dato y numero de linea):
--
-
-* Listado de funciones declaradas o definidas:
--
-
-* Listado de sentencias indicando tipo, numero de linea y de columna:
-return: linea 1, columna 9

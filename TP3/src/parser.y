@@ -100,6 +100,7 @@ extern FILE* yyin;
 %token <str> IDENTIFIER
 %type <str> tipo_basico
 %type <str> lista_identificadores
+%type <ptr> asignacion_opt exp
 
 
 %type <ptr> parametros_opt lista_parametros parametro
@@ -230,7 +231,7 @@ tipo_basico
 
 
 lista_identificadores
-   : IDENTIFIER {
+   : IDENTIFIER asignacion_opt{
        ElementoEntrada* arr = malloc(2 * sizeof(ElementoEntrada));
        arr[0].nombre = strdup($1);
        arr[0].tipo = NULL;
@@ -251,6 +252,10 @@ lista_identificadores
    }
    ;
 
+asignacion_opt
+   : /* vacío */ { $$ = NULL; }
+   | '=' exp { $$ = $2; }
+   ;
 
 /* ------------------ PROTOTIPOS DE FUNCIONES ------------------ */
 prototipo_funcion
@@ -325,7 +330,8 @@ sentencia
    | sentencia_return
    ;
 
-sentencia_expr
+// Se puede borrar la generacion de la US porque no se imprime
+sentencia_expr 
    : exp ';' {
        UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
        *us = US_crear_sentencia(SENT_EXPR, (Ubicacion){ yylloc.first_line, yylloc.first_column });
@@ -334,7 +340,8 @@ sentencia_expr
    }
    ;
 
-sentencia_compuesta
+// Se puede borrar la generacion de la US porque no se imprime
+sentencia_compuesta 
    : '{' lista_sentencias_opt '}' {
        UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
        *us = US_crear_sentencia(SENT_COMPUESTA, (Ubicacion){ yylloc.first_line, yylloc.first_column });
@@ -349,8 +356,14 @@ lista_sentencias_opt
    ;
 
 lista_sentencias
+   : elemento_bloque
+   | lista_sentencias elemento_bloque
+   ;
+
+elemento_bloque
    : sentencia
-   | lista_sentencias sentencia
+   | declaracion
+   | '\n'
    ;
 
 sentencia_if
