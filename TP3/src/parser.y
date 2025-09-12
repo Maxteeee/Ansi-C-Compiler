@@ -148,6 +148,7 @@ line
    : '\n'
    | declaracion'\n' 
    | prototipo_funcion '\n'
+   | definicion_funcion '\n'
    | sentencia '\n'
    | exp  '\n'
  ;
@@ -331,6 +332,7 @@ lista_parametros
    }
    ;
 
+
 /* ------------------ SENTENCIAS ------------------ */
 
 
@@ -496,6 +498,25 @@ sentencia_return
        $$=us;
 }
 
+/* ------------------ DEFINICIONES DE FUNCIONES ------------------ */
+
+definicion_funcion
+    : tipo_basico IDENTIFIER '(' parametros_opt ')' sentencia_compuesta {
+        ElementoEntrada* params = (ElementoEntrada*) $4;
+        int cantidad = 0;
+        if (params != NULL) {
+            while (params[cantidad].nombre != NULL) cantidad++;
+        }
+
+        UnidadSintactica us = US_crear_funcion(
+            $2, FUNC_DEFINICION, $1, params, cantidad,
+            (Ubicacion){ @1.first_line, @1.first_column }
+        );
+        agregar_elemento_lista(&lista_funciones, us);
+        free($1);
+        free($2);
+    }
+    ;
 
 
 %%
