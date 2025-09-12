@@ -1,1 +1,4 @@
-int main(int a, int b);
+unsigned int a;
+unsigned int b, t, d;
+int c;
+

@@ -98,7 +98,7 @@ extern FILE* yyin;
 
 
 %token <str> IDENTIFIER
-%type <str> tipo_basico
+%type <str> tipo_basico modificador_opcional tipo_primario
 %type <str> lista_identificadores
 %type <ptr> asignacion_opt exp
 
@@ -179,7 +179,7 @@ exp
 
 
 argument_list_opt
-   : /* vacío */
+   : 
    | argument_list
    ;
 
@@ -216,18 +216,37 @@ declaracion
    }
    ;
 
-
 tipo_basico
-   : INT      { $$ = strdup("int"); }
-   | FLOAT    { $$ = strdup("float"); }
-   | CHAR     { $$ = strdup("char"); }
-   | DOUBLE   { $$ = strdup("double"); }
-   | LONG     { $$ = strdup("long"); }
-   | SHORT    { $$ = strdup("short"); }
-   | SIGNED   { $$ = strdup("signed"); }
-   | UNSIGNED { $$ = strdup("unsigned"); }
-   | VOID     { $$ = strdup("void"); }
-   ;
+    : modificador_opcional tipo_primario {
+        if (strlen($1) > 0) {
+            size_t len = strlen($1) + 1 + strlen($2) + 1;
+            $$ = malloc(len);
+            sprintf($$, "%s %s", $1, $2);
+            free($1);
+            free($2);
+        } else {
+            $$ = $2;  
+            free($1);
+        }
+    }
+    ;
+
+modificador_opcional
+    : { $$ = strdup(""); }
+    | SIGNED      { $$ = strdup("signed"); }
+    | UNSIGNED    { $$ = strdup("unsigned"); }
+    ;
+
+
+tipo_primario
+    : INT      { $$ = strdup("int"); }
+    | FLOAT    { $$ = strdup("float"); }
+    | CHAR     { $$ = strdup("char"); }
+    | DOUBLE   { $$ = strdup("double"); }
+    | LONG     { $$ = strdup("long"); }
+    | SHORT    { $$ = strdup("short"); }
+    | VOID     { $$ = strdup("void"); }
+    ;
 
 
 lista_identificadores
@@ -253,7 +272,7 @@ lista_identificadores
    ;
 
 asignacion_opt
-   : /* vacío */ { $$ = NULL; }
+   : { $$ = NULL; }
    | '=' exp { $$ = $2; }
    ;
 
@@ -277,7 +296,7 @@ prototipo_funcion
 
 
 parametros_opt
-   : /* vacío */ { $$ = NULL; }
+   : { $$ = NULL; }
    | lista_parametros { $$ = $1; }
    ;
 
@@ -351,7 +370,7 @@ sentencia_compuesta
    ;
    
 lista_sentencias_opt
-   : /* vacío */
+   : 
    | lista_sentencias
    ;
 
