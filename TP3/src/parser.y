@@ -330,22 +330,22 @@ sentencia
    | sentencia_return
    ;
 
-// Se puede borrar la generacion de la US porque no se imprime
+// Comentamos la linea de agregar a la lista porque no se pide imprimir las sentencias de este tipo.
 sentencia_expr 
    : exp ';' {
        UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
        *us = US_crear_sentencia(SENT_EXPR, (Ubicacion){ yylloc.first_line, yylloc.first_column });
-       agregar_elemento_lista(&lista_sentencias, *us);
+       // agregar_elemento_lista(&lista_sentencias, *us);
        $$ = us;
    }
    ;
 
-// Se puede borrar la generacion de la US porque no se imprime
+// Comentamos la linea de agregar a la lista porque no se pide imprimir las sentencias compuestas.
 sentencia_compuesta 
    : '{' lista_sentencias_opt '}' {
        UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
        *us = US_crear_sentencia(SENT_COMPUESTA, (Ubicacion){ yylloc.first_line, yylloc.first_column });
-       agregar_elemento_lista(&lista_sentencias, *us);
+       // agregar_elemento_lista(&lista_sentencias, *us);
        $$ = us;
    }
    ;
@@ -369,13 +369,13 @@ elemento_bloque
 sentencia_if
    : IF '(' exp ')' sentencia {
        UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
-       *us = US_crear_sentencia(SENT_IF, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       *us = US_crear_sentencia(SENT_IF, (Ubicacion){ @1.first_line, @1.first_column });
        agregar_elemento_lista(&lista_sentencias, *us);
        $$ = us;
    }
    | IF '(' exp ')' sentencia ELSE sentencia {
        UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
-       *us = US_crear_sentencia(SENT_IF_ELSE, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       *us = US_crear_sentencia(SENT_IF_ELSE, (Ubicacion){ @1.first_line, @1.first_column });
        agregar_elemento_lista(&lista_sentencias, *us);
        $$ = us;
    }
@@ -384,7 +384,7 @@ sentencia_if
 sentencia_switch
    : SWITCH '(' exp ')' sentencia {
        UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
-       *us = US_crear_sentencia(SENT_SWITCH, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       *us = US_crear_sentencia(SENT_SWITCH, (Ubicacion){ @1.first_line, @1.first_column  });
        agregar_elemento_lista(&lista_sentencias, *us);
        $$ = us;
    }
@@ -393,7 +393,7 @@ sentencia_switch
 sentencia_while
    : WHILE '(' exp ')' sentencia {
        UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
-       *us = US_crear_sentencia(SENT_WHILE, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       *us = US_crear_sentencia(SENT_WHILE, (Ubicacion){ @1.first_line, @1.first_column });
        agregar_elemento_lista(&lista_sentencias, *us);
        $$ = us;
    }
@@ -402,7 +402,7 @@ sentencia_while
 sentencia_do_while
    : DO sentencia WHILE '(' exp ')' ';' {
        UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
-       *us = US_crear_sentencia(SENT_DO_WHILE, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       *us = US_crear_sentencia(SENT_DO_WHILE, (Ubicacion){ @1.first_line, @1.first_column  });
        agregar_elemento_lista(&lista_sentencias, *us);
        $$ = us;
    }
@@ -411,26 +411,26 @@ sentencia_do_while
 sentencia_for
    : FOR '(' exp_opt ';' exp_opt ';' exp_opt ')' sentencia {
        UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
-       *us = US_crear_sentencia(SENT_FOR, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       *us = US_crear_sentencia(SENT_FOR, (Ubicacion){ @1.first_line, @1.first_column });
        agregar_elemento_lista(&lista_sentencias, *us);
        $$ = us;
    }
    ;
 
 sentencia_expr_opt
-   : /* vacío */
+   : 
    | sentencia_expr
    ;
 
 exp_opt
-   : /* vacío */
+   : 
    | exp
    ;
 
 sentencia_case
    : CASE TOKEN_CONST ':' sentencia {
        UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
-       *us = US_crear_sentencia(SENT_CASE, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       *us = US_crear_sentencia(SENT_CASE, (Ubicacion){ @1.first_line, @1.first_column });
        agregar_elemento_lista(&lista_sentencias, *us);
        $$ = us;
    }
@@ -439,7 +439,7 @@ sentencia_case
 sentencia_default
    : DEFAULT ':' sentencia {
        UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
-       *us = US_crear_sentencia(SENT_DEFAULT, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       *us = US_crear_sentencia(SENT_DEFAULT, (Ubicacion){ @1.first_line, @1.first_column });
        agregar_elemento_lista(&lista_sentencias, *us);
        $$ = us;
    }
@@ -448,7 +448,7 @@ sentencia_default
 sentencia_continue
    : CONTINUE ';' {
        UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
-       *us = US_crear_sentencia(SENT_CONTINUE, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       *us = US_crear_sentencia(SENT_CONTINUE, (Ubicacion){ @1.first_line, @1.first_column });
        agregar_elemento_lista(&lista_sentencias, *us);
        $$ = us;
    }
@@ -457,7 +457,7 @@ sentencia_continue
 sentencia_break
    : BREAK ';' {
        UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
-       *us = US_crear_sentencia(SENT_BREAK, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       *us = US_crear_sentencia(SENT_BREAK, (Ubicacion){ @1.first_line, @1.first_column });
        agregar_elemento_lista(&lista_sentencias, *us);
        $$ = us;
    }
@@ -466,17 +466,16 @@ sentencia_break
 sentencia_return
    : RETURN ';' {
        UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
-       *us = US_crear_sentencia(SENT_RETURN, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       *us = US_crear_sentencia(SENT_RETURN, (Ubicacion){ @1.first_line, @1.first_column });
        agregar_elemento_lista(&lista_sentencias, *us);
        $$ = us;
    }
    | RETURN exp ';' {
        UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
-       *us = US_crear_sentencia(SENT_RETURN, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       *us = US_crear_sentencia(SENT_RETURN, (Ubicacion){ @1.first_line, @1.first_column });
        agregar_elemento_lista(&lista_sentencias, *us);
        $$=us;
 }
-
 
 
 
