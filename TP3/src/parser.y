@@ -63,7 +63,7 @@ extern FILE* yyin;
 
 
 /* Tokens de incremento/decremento */
-%token INC DEC
+%token INCR DEC
 
 
 /* Tokens de tipos de almacenamiento */
@@ -90,14 +90,13 @@ extern FILE* yyin;
 
 /* Tokens de operadores */
 %token SIZEOF
-%token LE GE EQ NE AND OR
+%token MAYOR_IGUAL IGUALDAD NO_IGUALDAD AND OR
 %token ASSIGN_ADD ASSIGN_SUB ASSIGN_MULT ASSIGN_DIV
-
 
 %token TOKEN_CONST LITERAL_STRING
 
 
-%token <str> IDENTIFIER
+%token <str> IDENTIFICADOR
 %type <str> tipo_basico modificador_opcional tipo_primario
 %type <str> lista_identificadores
 %type <ptr> asignacion_opt exp declarador
@@ -117,11 +116,11 @@ extern FILE* yyin;
 %right '=' ASSIGN_ADD ASSIGN_SUB ASSIGN_MULT ASSIGN_DIV
 %left OR
 %left AND
-%left EQ NE
-%left '<' '>' LE GE
+%left IGUALDAD NO_IGUALDAD
+%left '<' '>' MENOR_IGUAL MAYOR_IGUAL
 %left '+' '-'
 %left '*' '/'
-%right INC DEC
+%right INCR DEC
 
 
 
@@ -151,12 +150,28 @@ line
    | definicion_funcion '\n'
    | sentencia '\n'
    | exp  '\n'
+   | error ';' {
+       /* Error sintáctico general, recuperar en punto y coma */
+       UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS, 
+           strdup("Error sintáctico"), 
+           (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       agregar_elemento_lista(&lista_no_reconocidos, us);
+       yyerrok;
+   }
+   | error '\n' {
+       /* Error sintáctico general, recuperar en nueva línea */
+       UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS, 
+           strdup("Error sintáctico"), 
+           (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       agregar_elemento_lista(&lista_no_reconocidos, us);
+       yyerrok;
+   }
  ;
 exp
    : primary_exp
-   | exp INC
+   | exp INCR
    | exp DEC
-   | INC exp
+   | INCR exp
    | DEC exp
    | exp '+' exp
    | exp '-' exp
@@ -164,10 +179,10 @@ exp
    | exp '/' exp
    | exp '<' exp
    | exp '>' exp
-   | exp LE exp
-   | exp GE exp
-   | exp EQ exp
-   | exp NE exp
+   | exp MENOR_IGUAL exp
+   | exp MAYOR_IGUAL exp
+   | exp IGUALDAD exp
+   | exp NO_IGUALDAD exp
    | exp AND exp
    | exp OR exp
    | exp '=' exp
@@ -176,6 +191,14 @@ exp
    | exp ASSIGN_MULT exp
    | exp ASSIGN_DIV exp
    | exp '(' argument_list_opt ')'
+   | error {
+       UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS, 
+           strdup("Error sintáctico en expresión"), 
+           (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       agregar_elemento_lista(&lista_no_reconocidos, us);
+       yyerrok;
+       $$ = NULL;
+   }
    ;
 
 
@@ -193,7 +216,7 @@ argument_list
 
 primary_exp
    : TOKEN_CONST
-   | IDENTIFIER
+   | IDENTIFICADOR
    | LITERAL_STRING
    | '(' exp ')'
    ;
@@ -224,6 +247,20 @@ declaracion
       );
       agregar_elemento_lista(&lista_declaraciones, us);
       free($1);
+  }
+  | error ';' {
+      UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS, 
+          strdup("Error sintáctico en declaración"), 
+          (Ubicacion){ yylloc.first_line, yylloc.first_column });
+      agregar_elemento_lista(&lista_no_reconocidos, us);
+      yyerrok;
+  }
+  | error '\n' {
+      UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS, 
+          strdup("Error sintáctico en declaración"), 
+          (Ubicacion){ yylloc.first_line, yylloc.first_column });
+      agregar_elemento_lista(&lista_no_reconocidos, us);
+      yyerrok;
   }
   ;
 
@@ -279,7 +316,7 @@ lista_identificadores
   ;
 
 declarador
-  : IDENTIFIER asignacion_opt {
+  : IDENTIFICADOR asignacion_opt {
       ElementoEntrada* e = malloc(sizeof(ElementoEntrada));
       e->nombre = strdup($1);
       e->tipo = NULL;    // Se asignará luego en declaracion
@@ -295,7 +332,7 @@ asignacion_opt
 
 /* ------------------ PROTOTIPOS DE FUNCIONES ------------------ */
 prototipo_funcion
-   : tipo_basico IDENTIFIER '(' parametros_opt ')' ';' {
+   : tipo_basico IDENTIFICADOR '(' parametros_opt ')' ';' {
        ElementoEntrada* params = (ElementoEntrada*) $4;
        int cantidad = 0;
        if (params != NULL) {
@@ -309,6 +346,13 @@ prototipo_funcion
        free($1);
        free($2);
    }
+   | error ';' {
+       UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS, 
+           strdup("Error sintáctico en prototipo de función"), 
+           (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       agregar_elemento_lista(&lista_no_reconocidos, us);
+       yyerrok;
+   }
    ;
 
 
@@ -319,7 +363,7 @@ parametros_opt
 
 
 parametro
-   : tipo_basico IDENTIFIER {
+   : tipo_basico IDENTIFICADOR {
        ElementoEntrada* arr = malloc(2 * sizeof(ElementoEntrada));
        arr[0].tipo = strdup($1);
        arr[0].nombre = strdup($2);
@@ -365,6 +409,17 @@ sentencia
    | sentencia_continue
    | sentencia_break
    | sentencia_return
+   | error ';' {
+       /* Error en sentencia, recuperar en punto y coma */
+       UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
+       *us = US_crear_no_reconocido(NO_REC_SINTAXIS, 
+           strdup("Error sintáctico en sentencia"), 
+           (Ubicacion){ yylloc.first_line, yylloc.first_column });
+       agregar_elemento_lista(&lista_no_reconocidos, *us);
+       free(us);
+       yyerrok;
+       $$ = NULL;
+   }
    ;
 
 // Comentamos la linea de agregar a la lista porque no se pide imprimir las sentencias de este tipo.
@@ -517,7 +572,7 @@ sentencia_return
 /* ------------------ DEFINICIONES DE FUNCIONES ------------------ */
 
 definicion_funcion
-    : tipo_basico IDENTIFIER '(' parametros_opt ')' sentencia_compuesta {
+    : tipo_basico IDENTIFICADOR '(' parametros_opt ')' sentencia_compuesta {
         ElementoEntrada* params = (ElementoEntrada*) $4;
         int cantidad = 0;
         if (params != NULL) {
@@ -531,6 +586,14 @@ definicion_funcion
         agregar_elemento_lista(&lista_funciones, us);
         free($1);
         free($2);
+    }
+    | error '}' {
+        /* Error en definición de función, recuperar en llave de cierre */
+        UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS, 
+            strdup("Error sintáctico en definición de función"), 
+            (Ubicacion){ yylloc.first_line, yylloc.first_column });
+        agregar_elemento_lista(&lista_no_reconocidos, us);
+        yyerrok;
     }
     ;
 
@@ -551,8 +614,8 @@ int main(int argc, char *argv[]) {
 
    FILE *entrada = fopen(argv[1], "r");
    if (!entrada) {
-       perror("Error al abrir el archivo de entrada");
-       return 1;
+      yyerror("Error al abrir el archivo de entrada");
+      return 1;
    }
    yyin = entrada;
 
@@ -572,6 +635,8 @@ int main(int argc, char *argv[]) {
    imprimir_funciones(salida);
    fprintf(salida, "\n");
    imprimir_sentencias(salida);
+   fprintf(salida, "\n");
+   imprimir_no_reconocidos(salida);
 
 
    liberar_memoria_lista(&lista_declaraciones);

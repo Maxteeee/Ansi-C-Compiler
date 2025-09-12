@@ -114,7 +114,7 @@ octdigito [0-7]
 [a-zA-Z_][a-zA-Z0-9_]* {
     yylloc.last_column += yyleng;
     yylval.str = strdup(yytext);
-    return IDENTIFIER;
+    return IDENTIFICADOR;
 }
 
 \"([^"\\]|\\.)*\" {
@@ -123,7 +123,7 @@ octdigito [0-7]
     return LITERAL_STRING;
 }
 
-"++"    { yylloc.last_column += yyleng; return INC; }   
+"++"    { yylloc.last_column += yyleng; return INCR; }   
 "--"    { yylloc.last_column += yyleng; return DEC; }  
 
 "*"     { yylloc.last_column += yyleng; return '*'; }
@@ -134,11 +134,11 @@ octdigito [0-7]
 
 "<"     { yylloc.last_column += yyleng; return '<'; }
 ">"     { yylloc.last_column += yyleng; return '>'; }
-"<="    { yylloc.last_column += yyleng; return LE; }
-">="    { yylloc.last_column += yyleng; return GE; }
+"<="    { yylloc.last_column += yyleng; return MENOR_IGUAL; }
+">="    { yylloc.last_column += yyleng; return MAYOR_IGUAL; }
 
-"=="    { yylloc.last_column += yyleng; return EQ; }
-"!="    { yylloc.last_column += yyleng; return NE; }
+"=="    { yylloc.last_column += yyleng; return IGUALDAD; }
+"!="    { yylloc.last_column += yyleng; return NO_IGUALDAD; }
 
 "&&"    { yylloc.last_column += yyleng; return AND; }
 "||"    { yylloc.last_column += yyleng; return OR; }

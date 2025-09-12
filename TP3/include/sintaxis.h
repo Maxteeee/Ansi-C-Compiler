@@ -19,27 +19,15 @@ typedef enum {
 } categoria_t;
 
 typedef enum {
-    EXPR_ID,
-    EXPR_CONST,
-    EXPR_STRING,
-    EXPR_PAREN,
-    EXPR_CALL,
-    EXPR_POST_INC,
-    EXPR_POST_DEC,
-    EXPR_PRE_INC,
-    EXPR_PRE_DEC,
-    EXPR_MULT,
-    EXPR_ADD,
-    EXPR_REL,
-    EXPR_EQ,
-    EXPR_AND,
-    EXPR_OR,
-    EXPR_ASSIGN,
-    EXPR_ASSIGN_ADD,
-    EXPR_ASSIGN_SUB,
-    EXPR_ASSIGN_MULT,
-    EXPR_ASSIGN_DIV
-} expr_t;
+    EXPR_PRIMARIA,       // identificadores, constantes, strings, paréntesis
+    EXPR_POSTFIJA,       // llamadas, ++, --
+    EXPR_UNARIA,         // +, -, ++id, --id
+    EXPR_ADITIVA,        // +, -
+    EXPR_MULTIPLICATIVA, // *, /
+    EXPR_COMPARACION,    // <, >, <=, >=, ==, !=
+    EXPR_LOGICA,         // &&, ||
+    EXPR_ASIGNACION      // =, +=, -=, *=, /=
+} expresion_t;
 
 typedef enum {
     SENT_EXPR,
