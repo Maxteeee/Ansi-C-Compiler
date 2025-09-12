@@ -45,7 +45,7 @@ octdigito [0-7]
     return TOKEN_CONST;
 }
 
-0{octdigito}+ {
+0{octdigito}* {
     yylloc.last_column += yyleng;
     yylval.unsigned_long_type = strtoul(yytext, NULL, 8);
     return TOKEN_CONST;

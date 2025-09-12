@@ -1,2 +1,1 @@
-int a = 5;
-float b;
+int main();

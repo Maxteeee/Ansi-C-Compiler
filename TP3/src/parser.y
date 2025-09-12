@@ -145,11 +145,11 @@ input
    ;
 
 line 
-    : '\n'
-    | declaracion'\n' 
-    | prototipo_funcion '\n'
-      | sentencia '\n'
-    | exp  '\n'
+   : '\n'
+   | declaracion'\n' 
+   | prototipo_funcion '\n'
+   | sentencia '\n'
+   | exp  '\n'
  ;
 exp
    : primary_exp
