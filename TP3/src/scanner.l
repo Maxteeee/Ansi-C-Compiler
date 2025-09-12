@@ -7,6 +7,7 @@
 %{
 
 #include "general.h"
+#include "../include/categorias/no_reconocido.h"
 
 /* Es indispensable que incluyamos el archivo de cabecera con las definiciones de YACC (*.tab.h) que se genera a partir del archivo fuente de YACC (*.y) */
 #include "parser.tab.h"
@@ -21,7 +22,7 @@
     /* Condiciones de arranque inclusivas */
 /* %s */
     /* Condiciones de arranque exclusivas */
-%x tokenNoReconocido
+/* %x tokenNoReconocido */
 
     /* Declaraciones con cada nombre y su definición; se utilizan para simplificar las reglas */
 
@@ -166,18 +167,16 @@ octdigito [0-7]
         return '\n';
     }
 
-[^ \t\n] { yylloc.last_column += yyleng; fprintf(stderr, "Flex: %d:%d: Error lexico: token no reconocido: %s", yylloc.first_line, yylloc.first_column, yytext); BEGIN(tokenNoReconocido); }
-<tokenNoReconocido>{
-    " "|\t|\n {
-        yyless(0);
-        fprintf(stderr, "\n");
-        BEGIN(INITIAL);
-    }
-    [^ \t\n]+ {
-        yylloc.last_column += yyleng;
-        fprintf(stderr, "%s\n", yytext);
-        BEGIN(INITIAL);
-    }
+[@$`\\][^ \t\n\r]* { 
+    yylloc.last_column += yyleng; 
+    
+    UnidadSintactica us = US_crear_no_reconocido(NO_REC_TOKEN, 
+        strdup(yytext), 
+        (Ubicacion){ yylloc.first_line, yylloc.first_column });
+    agregar_elemento_lista(&lista_no_reconocidos, us);
+    
+    fprintf(stderr, "Flex: %d:%d: Error lexico: token no reconocido: %s\n", 
+        yylloc.first_line, yylloc.first_column, yytext); 
 }
 
 

@@ -5,7 +5,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-
 #include "../include/sintaxis.h"
 #include "../include/general.h"
 #include "../include/utils.h"
@@ -28,6 +27,11 @@ void inicializar_sintaxis(void) {
    iniciar_lista(&lista_no_reconocidos);
 }
 
+void agregar_error_sintactico(const char* mensaje, Ubicacion ubicacion) {
+   UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS, 
+      strdup(mensaje), ubicacion);
+   agregar_elemento_lista(&lista_no_reconocidos, us);
+}
 
 extern FILE* yyin;
 
@@ -139,7 +143,7 @@ extern FILE* yyin;
 
 
 input
-   : /* vacío */
+   :
    | input line
    ;
 
@@ -150,21 +154,19 @@ line
    | definicion_funcion '\n'
    | sentencia '\n'
    | exp  '\n'
+   /* | IDENTIFICADOR '=' IDENTIFICADOR ';' '\n' {
+      char error_msg[256];
+      snprintf(error_msg, sizeof(error_msg), "%s = %s;", $1, $3);
+      agregar_error_sintactico(error_msg, 
+         (Ubicacion){ yylloc.first_line, yylloc.first_column });
+      free($1);
+      free($3);
+   }  */
    | error ';' {
-       /* Error sintáctico general, recuperar en punto y coma */
-       UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS, 
-           strdup("Error sintáctico"), 
-           (Ubicacion){ yylloc.first_line, yylloc.first_column });
-       agregar_elemento_lista(&lista_no_reconocidos, us);
-       yyerrok;
+      yyerrok;
    }
    | error '\n' {
-       /* Error sintáctico general, recuperar en nueva línea */
-       UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS, 
-           strdup("Error sintáctico"), 
-           (Ubicacion){ yylloc.first_line, yylloc.first_column });
-       agregar_elemento_lista(&lista_no_reconocidos, us);
-       yyerrok;
+      yyerrok;
    }
  ;
 exp
@@ -191,14 +193,6 @@ exp
    | exp ASSIGN_MULT exp
    | exp ASSIGN_DIV exp
    | exp '(' argument_list_opt ')'
-   | error {
-       UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS, 
-           strdup("Error sintáctico en expresión"), 
-           (Ubicacion){ yylloc.first_line, yylloc.first_column });
-       agregar_elemento_lista(&lista_no_reconocidos, us);
-       yyerrok;
-       $$ = NULL;
-   }
    ;
 
 
@@ -247,20 +241,6 @@ declaracion
       );
       agregar_elemento_lista(&lista_declaraciones, us);
       free($1);
-  }
-  | error ';' {
-      UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS, 
-          strdup("Error sintáctico en declaración"), 
-          (Ubicacion){ yylloc.first_line, yylloc.first_column });
-      agregar_elemento_lista(&lista_no_reconocidos, us);
-      yyerrok;
-  }
-  | error '\n' {
-      UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS, 
-          strdup("Error sintáctico en declaración"), 
-          (Ubicacion){ yylloc.first_line, yylloc.first_column });
-      agregar_elemento_lista(&lista_no_reconocidos, us);
-      yyerrok;
   }
   ;
 
@@ -346,13 +326,6 @@ prototipo_funcion
        free($1);
        free($2);
    }
-   | error ';' {
-       UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS, 
-           strdup("Error sintáctico en prototipo de función"), 
-           (Ubicacion){ yylloc.first_line, yylloc.first_column });
-       agregar_elemento_lista(&lista_no_reconocidos, us);
-       yyerrok;
-   }
    ;
 
 
@@ -409,17 +382,6 @@ sentencia
    | sentencia_continue
    | sentencia_break
    | sentencia_return
-   | error ';' {
-       /* Error en sentencia, recuperar en punto y coma */
-       UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
-       *us = US_crear_no_reconocido(NO_REC_SINTAXIS, 
-           strdup("Error sintáctico en sentencia"), 
-           (Ubicacion){ yylloc.first_line, yylloc.first_column });
-       agregar_elemento_lista(&lista_no_reconocidos, *us);
-       free(us);
-       yyerrok;
-       $$ = NULL;
-   }
    ;
 
 // Comentamos la linea de agregar a la lista porque no se pide imprimir las sentencias de este tipo.
@@ -557,45 +519,37 @@ sentencia_break
 
 sentencia_return
    : RETURN ';' {
-       UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
-       *us = US_crear_sentencia(SENT_RETURN, (Ubicacion){ @1.first_line, @1.first_column });
-       agregar_elemento_lista(&lista_sentencias, *us);
-       $$ = us;
+      UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
+      *us = US_crear_sentencia(SENT_RETURN, (Ubicacion){ @1.first_line, @1.first_column });
+      agregar_elemento_lista(&lista_sentencias, *us);
+      $$ = us;
    }
    | RETURN exp ';' {
-       UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
-       *us = US_crear_sentencia(SENT_RETURN, (Ubicacion){ @1.first_line, @1.first_column });
-       agregar_elemento_lista(&lista_sentencias, *us);
-       $$=us;
+      UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
+      *us = US_crear_sentencia(SENT_RETURN, (Ubicacion){ @1.first_line, @1.first_column });
+      agregar_elemento_lista(&lista_sentencias, *us);
+      $$=us;
 }
 
 /* ------------------ DEFINICIONES DE FUNCIONES ------------------ */
 
 definicion_funcion
     : tipo_basico IDENTIFICADOR '(' parametros_opt ')' sentencia_compuesta {
-        ElementoEntrada* params = (ElementoEntrada*) $4;
-        int cantidad = 0;
-        if (params != NULL) {
-            while (params[cantidad].nombre != NULL) cantidad++;
-        }
+      ElementoEntrada* params = (ElementoEntrada*) $4;
+      int cantidad = 0;
+      if (params != NULL) {
+         while (params[cantidad].nombre != NULL) cantidad++;
+      }
 
-        UnidadSintactica us = US_crear_funcion(
-            $2, FUNC_DEFINICION, $1, params, cantidad,
-            (Ubicacion){ @1.first_line, @1.first_column }
-        );
-        agregar_elemento_lista(&lista_funciones, us);
-        free($1);
-        free($2);
+      UnidadSintactica us = US_crear_funcion(
+         $2, FUNC_DEFINICION, $1, params, cantidad,
+         (Ubicacion){ @1.first_line, @1.first_column }
+      );
+      agregar_elemento_lista(&lista_funciones, us);
+      free($1);
+      free($2);
     }
-    | error '}' {
-        /* Error en definición de función, recuperar en llave de cierre */
-        UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS, 
-            strdup("Error sintáctico en definición de función"), 
-            (Ubicacion){ yylloc.first_line, yylloc.first_column });
-        agregar_elemento_lista(&lista_no_reconocidos, us);
-        yyerrok;
-    }
-    ;
+   ;
 
 
 %%
@@ -626,9 +580,16 @@ int main(int argc, char *argv[]) {
 
    yyparse();
 
-
    FILE *salida = stdout;
 
+   if (argc >= 3) {
+        salida = fopen(argv[2], "w");
+        if (!salida) {
+            fprintf(stderr, "Error: No se pudo crear el archivo de salida '%s'\n", argv[2]);
+            fclose(entrada);
+            return 1;
+        }
+    }
 
    imprimir_declaraciones(salida);
    fprintf(salida, "\n");
@@ -637,6 +598,11 @@ int main(int argc, char *argv[]) {
    imprimir_sentencias(salida);
    fprintf(salida, "\n");
    imprimir_no_reconocidos(salida);
+
+   if (salida != stdout) {
+       fclose(salida);
+   }
+   fclose(entrada);
 
 
    liberar_memoria_lista(&lista_declaraciones);
@@ -648,10 +614,8 @@ int main(int argc, char *argv[]) {
    return 0;
 }
 
-
-   /* Definición de la funcion yyerror para reportar errores, necesaria para que la funcion yyparse del analizador sintáctico pueda invocarla para reportar un error */
 void yyerror(const char* literalCadena) {
-       fprintf(stderr, "Bison: %d:%d: %s\n", yylloc.first_line, yylloc.first_column, literalCadena);
+   fprintf(stderr, "Bison: %d:%d: %s\n", yylloc.first_line, yylloc.first_column, literalCadena);
 }
 
 
