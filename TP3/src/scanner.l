@@ -45,7 +45,7 @@ octdigito [0-7]
     return TOKEN_CONST;
 }
 
-0{octdigito}+ {
+0{octdigito}* {
     yylloc.last_column += yyleng;
     yylval.unsigned_long_type = strtoul(yytext, NULL, 8);
     return TOKEN_CONST;
@@ -166,7 +166,7 @@ octdigito [0-7]
         return '\n';
     }
 
-[^ \t\n] { yylloc.last_column += yyleng; fprintf(stderr, "Flex: %d:%d: Error lexico: token no reconocido: %s", yylloc.first_line, yylloc.first_column, yytext); BEGIN(tokenNoReconocido); }
+[^ \t\n] { yylloc.last_column += yyleng; BEGIN(tokenNoReconocido); }
 <tokenNoReconocido>{
     " "|\t|\n {
         yyless(0);
@@ -179,6 +179,7 @@ octdigito [0-7]
         BEGIN(INITIAL);
     }
 }
+
 
     /* Reglas por defecto de Flex: */
         /* <*>.|\n { ECHO; } */

@@ -7,12 +7,6 @@
 
 extern YYLTYPE yylloc;
 
-void pausa(void)
-{
-    printf("Presione ENTER para continuar...\n");
-    getchar();
-}
-
 void inicializarUbicacion(void)
 {
     yylloc.first_line = yylloc.last_line = INICIO_CONTEO_LINEA;
