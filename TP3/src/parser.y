@@ -223,13 +223,12 @@ declaracion
           listaVars[i]->tipo = strdup($1);
       }
 
-      // Creamos un array contiguo de ElementoEntrada para US_crear_declaracion_variable
       ElementoEntrada* vars_contiguos = malloc(sizeof(ElementoEntrada) * cantidad);
       for (int i = 0; i < cantidad; i++) {
-          vars_contiguos[i] = *(listaVars[i]); // copia el struct
-          free(listaVars[i]);                  // liberamos puntero individual
+          vars_contiguos[i] = *(listaVars[i]); 
+          free(listaVars[i]);               
       }
-      free(listaVars); // liberamos el array de punteros
+      free(listaVars); 
 
       UnidadSintactica us = US_crear_declaracion_variable(
           $1, vars_contiguos, cantidad,

@@ -22,6 +22,7 @@ int main(void) {
         }
     }
 
+
     switch(potencia(j, 2)) {
         case 2:
             break;
@@ -35,6 +36,7 @@ int main(void) {
     rutina(5);
     return 0;
 }
+
 
 void rutina(int x) {
     do {

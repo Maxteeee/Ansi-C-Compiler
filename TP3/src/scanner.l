@@ -176,9 +176,6 @@ octdigito [0-7]
         strdup(yytext), 
         (Ubicacion){ yylloc.first_line, yylloc.first_column });
     agregar_elemento_lista(&lista_no_reconocidos, us);
-    
-    fprintf(stderr, "Flex: %d:%d: Error lexico: token no reconocido: %s\n", 
-        yylloc.first_line, yylloc.first_column, yytext); 
 }
 
 

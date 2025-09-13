@@ -4,6 +4,8 @@
 /* En los archivos de cabecera (header files) (*.h) poner DECLARACIONES (evitar DEFINICIONES) de C, así como directivas de preprocesador */
 /* Recordar solamente indicar archivos *.h en las directivas de preprocesador #include, nunca archivos *.c */
 
+#include <stdint.h>
+
 #define YYLTYPE YYLTYPE
 
 typedef struct YYLTYPE
@@ -16,6 +18,11 @@ typedef struct YYLTYPE
 
 #define INICIO_CONTEO_LINEA 1
 #define INICIO_CONTEO_COLUMNA 1
+
+typedef struct {
+  uint32_t linea;
+  uint32_t columna;
+} Ubicacion;
 
 void pausa(void);
 void inicializarUbicacion(void);
