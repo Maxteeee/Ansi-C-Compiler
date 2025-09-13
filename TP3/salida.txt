@@ -1,30 +1,35 @@
 * Listado de variables declaradas (tipo de dato y numero de linea):
 acumulador: float, linea 2
-i: unsigned int, linea 17
-j: unsigned int, linea 17
-a: unsigned int, linea 17
-b: int, linea 19
+i: unsigned int, linea 14
+j: unsigned int, linea 14
+a: unsigned int, linea 14
+b: int, linea 16
 
 * Listado de funciones declaradas o definidas:
 potencia: definicion, input: float base, long exp, retorna: float, linea 1
-rutina: declaracion, input: int x, retorna: void, linea 13
-rutina: definicion, input: int x, retorna: void, linea 44
+rutina: declaracion, input: int x, retorna: void, linea 11
+main: definicion, input: void, retorna: int, linea 13
+rutina: definicion, input: int x, retorna: void, linea 39
 
 * Listado de sentencias indicando tipo, numero de linea y de columna:
 for: linea 3, columna 5
 return: linea 6, columna 5
-continue: linea 24, columna 13
-while: linea 20, columna 9
-if: linea 18, columna 5
-break: linea 31, columna 13
-return: linea 34, columna 13
-return: linea 36, columna 13
-return: linea 41, columna 5
-do/while: linea 45, columna 5
-if/else: linea 51, columna 5
+continue: linea 21, columna 13
+while: linea 17, columna 9
+if: linea 15, columna 5
+break: linea 27, columna 13
+case: linea 26, columna 9
+case: linea 28, columna 9
+return: linea 30, columna 13
+return: linea 32, columna 13
+default: linea 31, columna 9
+switch: linea 25, columna 5
+return: linea 36, columna 5
+do/while: linea 40, columna 5
+if/else: linea 45, columna 5
 
 * Listado de estructuras sintacticas no reconocidas:
 -
 
 * Listado de cadenas no reconocidas:
-@double: linea 33, columna 15
+@double: linea 29, columna 15

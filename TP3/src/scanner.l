@@ -159,6 +159,8 @@ octdigito [0-7]
 
 ";"     { yylloc.last_column += yyleng; return ';'; }
 
+":"     { yylloc.last_column += yyleng; return ':'; }
+
 [ \t]+ { yylloc.first_column = yylloc.last_column += yyleng; }
 
 \n {

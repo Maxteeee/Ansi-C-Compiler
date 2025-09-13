@@ -149,23 +149,19 @@ input
 
 line 
    : '\n'
-   | declaracion'\n' 
+   | declaracion '\n' 
    | prototipo_funcion '\n'
    | definicion_funcion '\n'
    | sentencia '\n'
-   | exp  '\n'
-   /* | IDENTIFICADOR '=' IDENTIFICADOR ';' '\n' {
-      char error_msg[256];
-      snprintf(error_msg, sizeof(error_msg), "%s = %s;", $1, $3);
-      agregar_error_sintactico(error_msg, 
+   | exp '\n'
+   | error '\n' {
+      agregar_error_sintactico("Error sintáctico", 
          (Ubicacion){ yylloc.first_line, yylloc.first_column });
-      free($1);
-      free($3);
-   }  */
-   | error ';' {
       yyerrok;
    }
-   | error '\n' {
+   | error ';' {
+      agregar_error_sintactico("Error sintáctico", 
+         (Ubicacion){ yylloc.first_line, yylloc.first_column });
       yyerrok;
    }
  ;
@@ -331,6 +327,7 @@ prototipo_funcion
 
 parametros_opt
    : { $$ = NULL; }
+   | VOID { $$ = NULL; }
    | lista_parametros { $$ = $1; }
    ;
 
@@ -405,7 +402,7 @@ sentencia_compuesta
    ;
    
 lista_sentencias_opt
-   : 
+   : /* vacío */ 
    | lista_sentencias
    ;
 
@@ -482,7 +479,13 @@ exp_opt
    ;
 
 sentencia_case
-   : CASE TOKEN_CONST ':' sentencia {
+   : CASE TOKEN_CONST ':' '\n' sentencia {
+       UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
+       *us = US_crear_sentencia(SENT_CASE, (Ubicacion){ @1.first_line, @1.first_column });
+       agregar_elemento_lista(&lista_sentencias, *us);
+       $$ = us;
+   }
+   | CASE TOKEN_CONST ':' sentencia {
        UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
        *us = US_crear_sentencia(SENT_CASE, (Ubicacion){ @1.first_line, @1.first_column });
        agregar_elemento_lista(&lista_sentencias, *us);
@@ -491,7 +494,13 @@ sentencia_case
    ;
 
 sentencia_default
-   : DEFAULT ':' sentencia {
+   : DEFAULT ':' '\n' sentencia {
+       UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
+       *us = US_crear_sentencia(SENT_DEFAULT, (Ubicacion){ @1.first_line, @1.first_column });
+       agregar_elemento_lista(&lista_sentencias, *us);
+       $$ = us;
+   }
+   | DEFAULT ':' sentencia {
        UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
        *us = US_crear_sentencia(SENT_DEFAULT, (Ubicacion){ @1.first_line, @1.first_column });
        agregar_elemento_lista(&lista_sentencias, *us);
@@ -583,12 +592,12 @@ int main(int argc, char *argv[]) {
    FILE *salida = stdout;
 
    if (argc >= 3) {
-        salida = fopen(argv[2], "w");
-        if (!salida) {
-            fprintf(stderr, "Error: No se pudo crear el archivo de salida '%s'\n", argv[2]);
-            fclose(entrada);
-            return 1;
-        }
+      salida = fopen(argv[2], "w");
+      if (!salida) {
+         fprintf(stderr, "Error: No se pudo crear el archivo de salida '%s'\n", argv[2]);
+         fclose(entrada);
+         return 1;
+      }
     }
 
    imprimir_declaraciones(salida);
