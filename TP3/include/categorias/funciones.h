@@ -1,9 +1,14 @@
 #ifndef FUNCIONES_H
 #define FUNCIONES_H
 
-#include "../sintaxis.h"
 #include "../utils.h"
+#include "../sintaxis.h"
 #include <stdio.h>
+
+typedef enum {
+    FUNC_PROTOTIPO,
+    FUNC_DEFINICION
+} func_t;
 
 extern ListaUnidadSintactica lista_funciones;
 

@@ -166,7 +166,7 @@ octdigito [0-7]
         return '\n';
     }
 
-[^ \t\n] { yylloc.last_column += yyleng; fprintf(stderr, "Flex: %d:%d: Error lexico: token no reconocido: %s", yylloc.first_line, yylloc.first_column, yytext); BEGIN(tokenNoReconocido); }
+[^ \t\n] { yylloc.last_column += yyleng; BEGIN(tokenNoReconocido); }
 <tokenNoReconocido>{
     " "|\t|\n {
         yyless(0);
