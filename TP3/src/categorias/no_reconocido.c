@@ -13,8 +13,6 @@ UnidadSintactica US_crear_no_reconocido(uint32_t tipo, char* lexema, Ubicacion u
     us.tipo = tipo;
     us.lexema = lexema;
     us.tipoRetorno = strdup("");
-    us.parametros = NULL;
-    us.cantidadParametros = 0;
     return us;
 }
 

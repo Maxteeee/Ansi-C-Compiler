@@ -25,8 +25,12 @@ typedef struct {
     uint32_t tipo;              // mapea al enum específico de la categoría (ej., sent_t, func_t, expr_t, no_rec_t)
     char* lexema;          // forma textual para identificadores, literales, tokens crudos, nombres de función
     char* tipoRetorno;      // tipo de retorno para funciones, tipo de variable para declaraciones
-    ElementoEntrada *parametros;   // array de parámetros (solo funciones), variables (solo declaraciones)
-    uint32_t cantidadParametros;        // número de parámetros/variables (0 si no aplica) - Ver si hace falta o lo podemos eliminar
+    union {
+        struct {
+            ElementoEntrada *parametros;   // array de parámetros (solo funciones), variables (solo declaraciones)
+            uint32_t cantidadParametros;        // número de parámetros/variables (0 si no aplica) - Ver si hace falta o lo podemos eliminar
+        };
+    };
 } UnidadSintactica;
 
 
