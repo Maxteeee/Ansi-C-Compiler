@@ -13,8 +13,6 @@ UnidadSintactica US_crear_sentencia(uint32_t tipo, Ubicacion ubicacion) {
     us.tipo = tipo;
     us.lexema = strdup("");
     us.tipoRetorno = strdup("");
-    us.parametros = NULL;
-    us.cantidadParametros = 0;
     return us;
 }
 
