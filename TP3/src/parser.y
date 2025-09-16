@@ -583,7 +583,7 @@ definicion_funcion
 
       UnidadSintactica us = US_crear_funcion(
          $2, FUNC_DEFINICION, $1, params, cantidad,
-         (Ubicacion){ @1.first_line, @1.first_column }
+         (Ubicacion){ @2.first_line, @2.first_column }
       );
       agregar_elemento_lista(&lista_funciones, us);
       free($1);
