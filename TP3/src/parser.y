@@ -27,14 +27,28 @@ void inicializar_sintaxis(void) {
    iniciar_lista(&lista_no_reconocidos);
 }
 
-void agregar_error_sintactico(const char* mensaje, Ubicacion ubicacion) {
+void agregar_error_sintactico(const char* mensaje, Ubicacion ubicacion) {   
    UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS, 
       strdup(mensaje), ubicacion);
    agregar_elemento_lista(&lista_no_reconocidos, us);
 }
 
-extern FILE* yyin;
+int variable_esta_declarada(const char* nombre) {
+    for (size_t i = 0; i < lista_declaraciones.longitud; i++) {
+        UnidadSintactica* decl = &lista_declaraciones.items[i];
+        if (decl->categoria == CAT_DECLARACION && decl->parametros != NULL) {
+            for (uint32_t j = 0; j < decl->cantidadParametros; j++) {
+                if (decl->parametros[j].nombre != NULL && 
+                    strcmp(decl->parametros[j].nombre, nombre) == 0) {
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
 
+extern FILE* yyin;
 
 %}
 /* Fin de la sección de prólogo (declaraciones y definiciones de C y directivas del preprocesador) */
@@ -154,6 +168,8 @@ line
    | definicion_funcion '\n'
    | sentencia '\n'
    | exp '\n'
+   | asignacion_global ';' '\n'
+   | asignacion_global '\n'
    | error '\n' {
       agregar_error_sintactico("Error sintáctico", 
          (Ubicacion){ yylloc.first_line, yylloc.first_column });
@@ -165,6 +181,22 @@ line
       yyerrok;
    }
  ;
+
+asignacion_global
+   : IDENTIFICADOR '=' IDENTIFICADOR{
+      if (!variable_esta_declarada($3)) {
+         char* texto = malloc(strlen($1) + strlen($3) + 10);
+         sprintf(texto, "%s = %s;", $1, $3);
+         
+         UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS, 
+            texto, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+         agregar_elemento_lista(&lista_no_reconocidos, us);
+      }
+      free($1);
+      free($3);
+   }
+   ;
+
 exp
    : primary_exp
    | exp INCR
