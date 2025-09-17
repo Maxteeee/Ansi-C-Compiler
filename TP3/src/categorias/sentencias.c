@@ -24,6 +24,9 @@ void imprimir_sentencias(FILE *out) {
         return;
     }
 
+    // Ordenar sentencias por numero de linea y columna
+    qsort(lista_sentencias.items, lista_sentencias.longitud, sizeof(UnidadSintactica), comparar_sentencias);
+
     for (size_t i = 0; i < lista_sentencias.longitud; i++) {
         UnidadSintactica *us = &lista_sentencias.items[i];
         const char* nombre_tipo;
@@ -52,4 +55,26 @@ void imprimir_sentencias(FILE *out) {
     }
 }
 
+// Función de comparación para qsort - ordena por línea y luego por columna
+int comparar_sentencias(const void *a, const void *b) {
+    const UnidadSintactica *sent_a = (const UnidadSintactica *)a;
+    const UnidadSintactica *sent_b = (const UnidadSintactica *)b;
+    
+    // Primero comparar por número de línea
+    if (sent_a->ubicacion.linea < sent_b->ubicacion.linea) {
+        return -1;
+    } else if (sent_a->ubicacion.linea > sent_b->ubicacion.linea) {
+        return 1;
+    }
+    
+    // Si están en la misma línea, comparar por columna
+    if (sent_a->ubicacion.columna < sent_b->ubicacion.columna) {
+        return -1;
+    } else if (sent_a->ubicacion.columna > sent_b->ubicacion.columna) {
+        return 1;
+    }
+    
+    // Si están en la misma línea y columna, son iguales
+    return 0;
+}
 

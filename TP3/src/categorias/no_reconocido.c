@@ -40,7 +40,7 @@ void imprimir_no_reconocidos(FILE *out) {
     for (size_t i = 0; i < lista_no_reconocidos.longitud; i++) {
         UnidadSintactica *us = &lista_no_reconocidos.items[i];
         if (us->tipo == NO_REC_TOKEN) {
-            fprintf(out, "%s: linea %u, columna %u\n", 
+            fprintf(out, "%s: linea %u, columna %u",
                 us->lexema ? us->lexema : "Token no reconocido", 
                 us->ubicacion.linea, 
                 us->ubicacion.columna);
@@ -49,7 +49,7 @@ void imprimir_no_reconocidos(FILE *out) {
     }
     
     if (!hay_errores_lexicos) {
-        fprintf(out, "-\n");
+        fprintf(out, "-");
     }
 }
 

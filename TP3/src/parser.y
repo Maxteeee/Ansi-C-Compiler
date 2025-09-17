@@ -33,20 +33,6 @@ void agregar_error_sintactico(const char* mensaje, Ubicacion ubicacion) {
    agregar_elemento_lista(&lista_no_reconocidos, us);
 }
 
-int variable_esta_declarada(const char* nombre) {
-    for (size_t i = 0; i < lista_declaraciones.longitud; i++) {
-        UnidadSintactica* decl = &lista_declaraciones.items[i];
-        if (decl->categoria == CAT_DECLARACION && decl->parametros != NULL) {
-            for (uint32_t j = 0; j < decl->cantidadParametros; j++) {
-                if (decl->parametros[j].nombre != NULL && 
-                    strcmp(decl->parametros[j].nombre, nombre) == 0) {
-                    return 1;
-                }
-            }
-        }
-    }
-    return 0;
-}
 
 extern FILE* yyin;
 
@@ -140,9 +126,6 @@ extern FILE* yyin;
 %left '*' '/'
 %right INCR DEC
 
-
-
-
    /* Para especificar el no-terminal de inicio de la gramática (el axioma). Si esto se omitiera, se asumiría que es el no-terminal de la primera regla */
 %start input
 
@@ -181,21 +164,6 @@ line
       yyerrok;
    }
  ;
-
-asignacion_global
-   : IDENTIFICADOR '=' IDENTIFICADOR{
-      if (!variable_esta_declarada($3)) {
-         char* texto = malloc(strlen($1) + strlen($3) + 10);
-         sprintf(texto, "%s = %s;", $1, $3);
-         
-         UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS, 
-            texto, (Ubicacion){ yylloc.first_line, yylloc.first_column });
-         agregar_elemento_lista(&lista_no_reconocidos, us);
-      }
-      free($1);
-      free($3);
-   }
-   ;
 
 exp
    : primary_exp
@@ -243,6 +211,20 @@ primary_exp
    | '(' exp ')'
    ;
 
+asignacion_global
+   : IDENTIFICADOR '=' IDENTIFICADOR {
+      // Capturar siempre la asignación como estructura no reconocida
+      char* texto = malloc(strlen($1) + strlen($3) + 10);
+      sprintf(texto, "%s = %s;", $1, $3);
+      
+      UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS, 
+         texto, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+      agregar_elemento_lista(&lista_no_reconocidos, us);
+      
+      free($1);
+      free($3);
+   }
+   ;
 
 /* ------------------ DECLARACIONES DE VARIABLES ------------------ */
 declaracion
