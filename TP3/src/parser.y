@@ -27,14 +27,14 @@ void inicializar_sintaxis(void) {
    iniciar_lista(&lista_no_reconocidos);
 }
 
-void agregar_error_sintactico(const char* mensaje, Ubicacion ubicacion) {
+void agregar_error_sintactico(const char* mensaje, Ubicacion ubicacion) {   
    UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS, 
       strdup(mensaje), ubicacion);
    agregar_elemento_lista(&lista_no_reconocidos, us);
 }
 
-extern FILE* yyin;
 
+extern FILE* yyin;
 
 %}
 /* Fin de la sección de prólogo (declaraciones y definiciones de C y directivas del preprocesador) */
@@ -126,9 +126,6 @@ extern FILE* yyin;
 %left '*' '/'
 %right INCR DEC
 
-
-
-
    /* Para especificar el no-terminal de inicio de la gramática (el axioma). Si esto se omitiera, se asumiría que es el no-terminal de la primera regla */
 %start input
 
@@ -154,6 +151,8 @@ line
    | definicion_funcion '\n'
    | sentencia '\n'
    | exp '\n'
+   | asignacion_global ';' '\n'
+   | asignacion_global '\n'
    | error '\n' {
       agregar_error_sintactico("Error sintáctico", 
          (Ubicacion){ yylloc.first_line, yylloc.first_column });
@@ -165,6 +164,7 @@ line
       yyerrok;
    }
  ;
+
 exp
    : primary_exp
    | exp INCR
@@ -211,6 +211,20 @@ primary_exp
    | '(' exp ')'
    ;
 
+asignacion_global
+   : IDENTIFICADOR '=' IDENTIFICADOR {
+      // Capturar siempre la asignación como estructura no reconocida
+      char* texto = malloc(strlen($1) + strlen($3) + 10);
+      sprintf(texto, "%s = %s;", $1, $3);
+      
+      UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS, 
+         texto, (Ubicacion){ yylloc.first_line, yylloc.first_column });
+      agregar_elemento_lista(&lista_no_reconocidos, us);
+      
+      free($1);
+      free($3);
+   }
+   ;
 
 /* ------------------ DECLARACIONES DE VARIABLES ------------------ */
 declaracion
@@ -551,7 +565,7 @@ definicion_funcion
 
       UnidadSintactica us = US_crear_funcion(
          $2, FUNC_DEFINICION, $1, params, cantidad,
-         (Ubicacion){ @1.first_line, @1.first_column }
+         (Ubicacion){ @2.first_line, @2.first_column }
       );
       agregar_elemento_lista(&lista_funciones, us);
       free($1);
