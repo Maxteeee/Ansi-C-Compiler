@@ -7,6 +7,7 @@
 %{
 
 #include "general.h"
+#include "../include/categorias/no_reconocido.h"
 
 /* Es indispensable que incluyamos el archivo de cabecera con las definiciones de YACC (*.tab.h) que se genera a partir del archivo fuente de YACC (*.y) */
 #include "parser.tab.h"
@@ -21,7 +22,7 @@
     /* Condiciones de arranque inclusivas */
 /* %s */
     /* Condiciones de arranque exclusivas */
-%x tokenNoReconocido
+/* %x tokenNoReconocido */
 
     /* Declaraciones con cada nombre y su definición; se utilizan para simplificar las reglas */
 
@@ -114,7 +115,7 @@ octdigito [0-7]
 [a-zA-Z_][a-zA-Z0-9_]* {
     yylloc.last_column += yyleng;
     yylval.str = strdup(yytext);
-    return IDENTIFIER;
+    return IDENTIFICADOR;
 }
 
 \"([^"\\]|\\.)*\" {
@@ -123,7 +124,7 @@ octdigito [0-7]
     return LITERAL_STRING;
 }
 
-"++"    { yylloc.last_column += yyleng; return INC; }   
+"++"    { yylloc.last_column += yyleng; return INCR; }   
 "--"    { yylloc.last_column += yyleng; return DEC; }  
 
 "*"     { yylloc.last_column += yyleng; return '*'; }
@@ -134,11 +135,11 @@ octdigito [0-7]
 
 "<"     { yylloc.last_column += yyleng; return '<'; }
 ">"     { yylloc.last_column += yyleng; return '>'; }
-"<="    { yylloc.last_column += yyleng; return LE; }
-">="    { yylloc.last_column += yyleng; return GE; }
+"<="    { yylloc.last_column += yyleng; return MENOR_IGUAL; }
+">="    { yylloc.last_column += yyleng; return MAYOR_IGUAL; }
 
-"=="    { yylloc.last_column += yyleng; return EQ; }
-"!="    { yylloc.last_column += yyleng; return NE; }
+"=="    { yylloc.last_column += yyleng; return IGUALDAD; }
+"!="    { yylloc.last_column += yyleng; return NO_IGUALDAD; }
 
 "&&"    { yylloc.last_column += yyleng; return AND; }
 "||"    { yylloc.last_column += yyleng; return OR; }
@@ -158,6 +159,8 @@ octdigito [0-7]
 
 ";"     { yylloc.last_column += yyleng; return ';'; }
 
+":"     { yylloc.last_column += yyleng; return ':'; }
+
 [ \t]+ { yylloc.first_column = yylloc.last_column += yyleng; }
 
 \n {
@@ -166,18 +169,13 @@ octdigito [0-7]
         return '\n';
     }
 
-[^ \t\n] { yylloc.last_column += yyleng; BEGIN(tokenNoReconocido); }
-<tokenNoReconocido>{
-    " "|\t|\n {
-        yyless(0);
-        fprintf(stderr, "\n");
-        BEGIN(INITIAL);
-    }
-    [^ \t\n]+ {
-        yylloc.last_column += yyleng;
-        fprintf(stderr, "%s\n", yytext);
-        BEGIN(INITIAL);
-    }
+[@$`\\][^ \t\n\r]* { 
+    yylloc.last_column += yyleng; 
+    
+    UnidadSintactica us = US_crear_no_reconocido(NO_REC_TOKEN, 
+        strdup(yytext), 
+        (Ubicacion){ yylloc.first_line, yylloc.first_column });
+    agregar_elemento_lista(&lista_no_reconocidos, us);
 }
 
 

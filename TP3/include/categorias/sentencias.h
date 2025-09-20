@@ -27,6 +27,7 @@ UnidadSintactica US_crear_sentencia(uint32_t tipo, Ubicacion ubicacion);
 
 void imprimir_sentencias(FILE *out);
 const ListaUnidadSintactica* obtener_lista_sentencias(void);
+int comparar_sentencias(const void *a, const void *b);
 
 #endif
 

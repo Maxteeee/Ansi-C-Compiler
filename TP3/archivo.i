@@ -6,12 +6,9 @@ float potencia(float base, long exp) {
     return acumulador;
 }
 
-
 j = a;
 
-
 void rutina(int x);
-
 
 int main(void) {
     unsigned int i, j = 0xA, a = 06;
@@ -25,7 +22,6 @@ int main(void) {
         }
     }
 
-
     switch(potencia(j, 2)) {
         case 2:
             break;
@@ -36,18 +32,15 @@ int main(void) {
             return 1+j+b;
     }
 
-
     rutina(5);
     return 0;
 }
-
 
 void rutina(int x) {
     do {
         printf("El valor de x es %d \n", x);
         x+=1;
     } while (x < 5);
-
 
     if (x == 5 || x > 10) {
         printf("x es 5 o mayor que 10 \n");
