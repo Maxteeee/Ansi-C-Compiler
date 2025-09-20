@@ -102,7 +102,7 @@ extern FILE* yyin;
 
 %token <str> IDENTIFICADOR
 %type <str> tipo_basico modificador_opcional tipo_primario
-%type <str> lista_identificadores
+%type <ptr> lista_identificadores
 %type <ptr> asignacion_opt exp declarador
 
 
@@ -229,26 +229,19 @@ asignacion_global
 /* ------------------ DECLARACIONES DE VARIABLES ------------------ */
 declaracion
   : tipo_basico lista_identificadores ';' {
-      ElementoEntrada** listaVars = (ElementoEntrada**)$2;
+      char** listaVars = (char**)$2;
       int cantidad = 0;
       while (listaVars[cantidad] != NULL) cantidad++;
 
       for (int i = 0; i < cantidad; i++) {
-          listaVars[i]->tipo = strdup($1);
+          UnidadSintactica us = US_crear_declaracion_variable(
+              $1, listaVars[i],
+              (Ubicacion){ yylloc.first_line, yylloc.first_column }
+          );
+          agregar_elemento_lista(&lista_declaraciones, us);
+          free(listaVars[i]);
       }
-
-      ElementoEntrada* vars_contiguos = malloc(sizeof(ElementoEntrada) * cantidad);
-      for (int i = 0; i < cantidad; i++) {
-          vars_contiguos[i] = *(listaVars[i]); 
-          free(listaVars[i]);               
-      }
-      free(listaVars); 
-
-      UnidadSintactica us = US_crear_declaracion_variable(
-          $1, vars_contiguos, cantidad,
-          (Ubicacion){ yylloc.first_line, yylloc.first_column }
-      );
-      agregar_elemento_lista(&lista_declaraciones, us);
+      free(listaVars);
       free($1);
   }
   ;
@@ -288,17 +281,17 @@ tipo_primario
 
 lista_identificadores
   : declarador {
-      ElementoEntrada** arr = malloc(2 * sizeof(ElementoEntrada*));
-      arr[0] = $1;
+      char** arr = malloc(2 * sizeof(char*));
+      arr[0] = (char*)$1;
       arr[1] = NULL;
       $$ = (void*) arr;
   }
   | lista_identificadores ',' declarador {
-      ElementoEntrada** arr = (ElementoEntrada**)$1;
+      char** arr = (char**)$1;
       int count = 0;
       while (arr[count] != NULL) count++;
-      arr = realloc(arr, (count + 2) * sizeof(ElementoEntrada*));
-      arr[count] = $3;
+      arr = realloc(arr, (count + 2) * sizeof(char*));
+      arr[count] = (char*)$3;
       arr[count + 1] = NULL;
       $$ = (void*) arr;
   }
@@ -306,10 +299,7 @@ lista_identificadores
 
 declarador
   : IDENTIFICADOR asignacion_opt {
-      ElementoEntrada* e = malloc(sizeof(ElementoEntrada));
-      e->nombre = strdup($1);
-      e->tipo = NULL;    // Se asignará luego en declaracion
-      $$ = e;
+      $$ = strdup($1);
       free($1);
   }
   ;
