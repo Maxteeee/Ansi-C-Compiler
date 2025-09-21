@@ -154,8 +154,8 @@ octdigito [0-7]
 "=="    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return IGUALDAD; }
 "!="    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return NO_IGUALDAD; }
 
-"&&"    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return Y_LOGICO; }
-"||"    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return O_LOGICO; }
+"&&"    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return AND; }
+"||"    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return OR; }
 
 "="     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return '='; }
 "+="    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return ASIGNACION_SUMA; }
