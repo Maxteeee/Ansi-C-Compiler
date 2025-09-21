@@ -16,7 +16,6 @@ UnidadSintactica US_crear_declaracion_variable(char* tipoVariable, char* nombreV
     return us;
 }
 
-// Usa operadores ternarios, opcional: Cambiar por ifs para el grupo
 void imprimir_declaraciones(FILE *out) {
     fprintf(out, "* Listado de variables declaradas (tipo de dato y numero de linea):\n");
 
