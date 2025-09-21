@@ -20,7 +20,7 @@ extern int yylex(void);
 void yyerror(const char*);
 
 extern char* buffer_error;
-void append_to_buffer(const char* texto);
+void agregar_al_buffer(const char* texto);
 void reset_buffer(void);
 
 void inicializar_sintaxis(void) {
@@ -77,7 +77,7 @@ extern FILE* yyin;
 
 
 /* Tokens de operadores */
-%token MAYOR_IGUAL IGUALDAD NO_IGUALDAD O_LOGICO Y_LOGICO
+%token MAYOR_IGUAL IGUALDAD NO_IGUALDAD OR AND
 %token ASIGNACION_SUMA ASIGNACION_RESTA ASIGNACION_MULT ASIGNACION_DIV
 
 %token TOKEN_CONST LITERAL_CADENA
@@ -101,8 +101,8 @@ extern FILE* yyin;
 
 /* Precedencia y asociatividad de operadores*/
 %right '=' ASIGNACION_SUMA ASIGNACION_RESTA ASIGNACION_MULT ASIGNACION_DIV
-%left O_LOGICO
-%left Y_LOGICO
+%left OR
+%left AND
 %left IGUALDAD NO_IGUALDAD
 %left '<' '>' MENOR_IGUAL MAYOR_IGUAL
 %left '+' '-'
@@ -166,8 +166,8 @@ exp
    | exp MAYOR_IGUAL exp
    | exp IGUALDAD exp
    | exp NO_IGUALDAD exp
-   | exp Y_LOGICO exp
-   | exp O_LOGICO exp
+   | exp AND exp
+   | exp OR exp
    | exp '=' exp
    | exp ASIGNACION_SUMA exp
    | exp ASIGNACION_RESTA exp
