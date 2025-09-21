@@ -7,7 +7,7 @@
 
 extern ListaUnidadSintactica lista_declaraciones;
 
-UnidadSintactica US_crear_declaracion_variable(char* tipoVariable, ElementoEntrada *variables, uint32_t cantidadVariables, Ubicacion ubicacion);
+UnidadSintactica US_crear_declaracion_variable(char* tipoVariable, char* nombreVariable, Ubicacion ubicacion);
 
 void imprimir_declaraciones(FILE *out);
 const ListaUnidadSintactica* obtener_lista_declaraciones(void);

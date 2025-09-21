@@ -6,15 +6,13 @@ const ListaUnidadSintactica* obtener_lista_declaraciones(void) {
     return &lista_declaraciones;
 }
 
-UnidadSintactica US_crear_declaracion_variable(char* tipoVariable, ElementoEntrada *variables, uint32_t cantidadVariables, Ubicacion ubicacion) {
+UnidadSintactica US_crear_declaracion_variable(char* tipoVariable, char* nombreVariable, Ubicacion ubicacion) {
     UnidadSintactica us = {0};
     us.ubicacion = ubicacion;
     us.categoria = CAT_DECLARACION;
     us.tipo = 0;
-    us.lexema = strdup(""); // Ver si aca no iria el nombre de los idetnficiadores
-    us.tipoRetorno = strdup(tipoVariable);   
-    us.parametros = variables; 
-    us.cantidadParametros = cantidadVariables;
+    us.lexema = strdup(nombreVariable);
+    us.tipoRetorno = strdup(tipoVariable);
     return us;
 }
 
@@ -36,17 +34,12 @@ void imprimir_declaraciones(FILE *out) {
             continue;
         }
 
-        ElementoEntrada *vars = us.parametros;
-        if (vars == NULL) continue;
-
-        for (uint32_t j = 0; j < us.cantidadParametros; j++) {
-            if (vars[j].nombre != NULL) {
-                hay_variables = 1;
-                fprintf(out, "%s: %s, linea %u\n",
-                        vars[j].nombre,
-                        (vars[j].tipo != NULL) ? vars[j].tipo : "-",
-                        us.ubicacion.linea);
-            }
+        if (us.lexema != NULL && us.tipoRetorno != NULL) {
+            hay_variables = 1;
+            fprintf(out, "%s: %s, linea %u\n",
+                    us.lexema,
+                    us.tipoRetorno,
+                    us.ubicacion.linea);
         }
     }
 
