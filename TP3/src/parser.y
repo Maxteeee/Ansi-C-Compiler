@@ -67,35 +67,20 @@ extern FILE* yyin;
 /* Tokens de incremento/decremento */
 %token INCR DEC
 
-
-/* Tokens de tipos de almacenamiento */
-%token AUTO EXTERN REGISTER STATIC TYPEDEF
-
-
 /* Tokens de tipos básicos */
 %token CHAR DOUBLE FLOAT INT LONG SHORT SIGNED UNSIGNED VOID
-
-
-/* Tokens de calificadores */
-%token CONST VOLATILE
-
-
-/* Tokens de estructuras */
-%token STRUCT UNION ENUM
-
 
 /* Tokens de control de flujo */
 %token IF ELSE SWITCH CASE DEFAULT
 %token DO FOR WHILE
-%token BREAK CONTINUE GOTO RETURN
+%token BREAK CONTINUE RETURN
 
 
 /* Tokens de operadores */
-%token SIZEOF
-%token MAYOR_IGUAL IGUALDAD NO_IGUALDAD AND OR
-%token ASSIGN_ADD ASSIGN_SUB ASSIGN_MULT ASSIGN_DIV
+%token MAYOR_IGUAL IGUALDAD NO_IGUALDAD O_LOGICO Y_LOGICO
+%token ASIGNACION_SUMA ASIGNACION_RESTA ASIGNACION_MULT ASIGNACION_DIV
 
-%token TOKEN_CONST LITERAL_STRING
+%token TOKEN_CONST LITERAL_CADENA
 
 
 %token <str> IDENTIFICADOR
@@ -115,9 +100,9 @@ extern FILE* yyin;
 %type <ptr> lista_sentencias_opt lista_sentencias sentencia_expr_opt exp_opt
 
 /* Precedencia y asociatividad de operadores*/
-%right '=' ASSIGN_ADD ASSIGN_SUB ASSIGN_MULT ASSIGN_DIV
-%left OR
-%left AND
+%right '=' ASIGNACION_SUMA ASIGNACION_RESTA ASIGNACION_MULT ASIGNACION_DIV
+%left O_LOGICO
+%left Y_LOGICO
 %left IGUALDAD NO_IGUALDAD
 %left '<' '>' MENOR_IGUAL MAYOR_IGUAL
 %left '+' '-'
@@ -126,7 +111,6 @@ extern FILE* yyin;
 
    /* Para especificar el no-terminal de inicio de la gramática (el axioma). Si esto se omitiera, se asumiría que es el no-terminal de la primera regla */
 %start input
-
 
 /* Fin de la sección de declaraciones de Bison */
 
@@ -182,13 +166,13 @@ exp
    | exp MAYOR_IGUAL exp
    | exp IGUALDAD exp
    | exp NO_IGUALDAD exp
-   | exp AND exp
-   | exp OR exp
+   | exp Y_LOGICO exp
+   | exp O_LOGICO exp
    | exp '=' exp
-   | exp ASSIGN_ADD exp
-   | exp ASSIGN_SUB exp
-   | exp ASSIGN_MULT exp
-   | exp ASSIGN_DIV exp
+   | exp ASIGNACION_SUMA exp
+   | exp ASIGNACION_RESTA exp
+   | exp ASIGNACION_MULT exp
+   | exp ASIGNACION_DIV exp
    | exp '(' argument_list_opt ')'
    ;
 
@@ -208,7 +192,7 @@ argument_list
 primary_exp
    : TOKEN_CONST
    | IDENTIFICADOR
-   | LITERAL_STRING
+   | LITERAL_CADENA
    | '(' exp ')'
    ;
 

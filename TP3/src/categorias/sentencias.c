@@ -24,7 +24,6 @@ void imprimir_sentencias(FILE *out) {
         return;
     }
 
-    // Ordenar sentencias por numero de linea y columna
     qsort(lista_sentencias.items, lista_sentencias.longitud, sizeof(UnidadSintactica), comparar_sentencias);
 
     for (size_t i = 0; i < lista_sentencias.longitud; i++) {
