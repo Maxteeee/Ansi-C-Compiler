@@ -32,8 +32,6 @@ void imprimir_sentencias(FILE *out) {
         const char* nombre_tipo;
 
         switch (us->tipo) {
-            case SENT_EXPR:        nombre_tipo = "expresion"; break;
-            case SENT_COMPUESTA:   nombre_tipo = "compuesta"; break;
             case SENT_IF:          nombre_tipo = "if"; break;
             case SENT_IF_ELSE:     nombre_tipo = "if/else"; break;
             case SENT_SWITCH:      nombre_tipo = "switch"; break;

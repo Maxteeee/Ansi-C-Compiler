@@ -6,8 +6,6 @@
 #include <stdio.h>
 
 typedef enum {
-    SENT_EXPR,
-    SENT_COMPUESTA,
     SENT_IF,
     SENT_IF_ELSE,
     SENT_SWITCH,

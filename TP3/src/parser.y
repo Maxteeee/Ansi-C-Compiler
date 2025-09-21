@@ -370,24 +370,12 @@ sentencia
    | sentencia_return
    ;
 
-// Comentamos la linea de agregar a la lista porque no se pide imprimir las sentencias de este tipo.
 sentencia_expr 
-   : exp ';' {
-       UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
-       *us = US_crear_sentencia(SENT_EXPR, (Ubicacion){ yylloc.first_line, yylloc.first_column });
-       // agregar_elemento_lista(&lista_sentencias, *us);
-       $$ = us;
-   }
+   : exp ';' 
    ;
 
-// Comentamos la linea de agregar a la lista porque no se pide imprimir las sentencias compuestas.
 sentencia_compuesta 
-   : '{' lista_sentencias_opt '}' {
-       UnidadSintactica* us = malloc(sizeof(UnidadSintactica));
-       *us = US_crear_sentencia(SENT_COMPUESTA, (Ubicacion){ yylloc.first_line, yylloc.first_column });
-       // agregar_elemento_lista(&lista_sentencias, *us);
-       $$ = us;
-   }
+   : '{' lista_sentencias_opt '}'
    ;
    
 lista_sentencias_opt
