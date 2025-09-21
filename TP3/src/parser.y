@@ -19,6 +19,9 @@ extern int yylex(void);
    /* Declaracion de la función yyerror para reportar errores, necesaria para que la función yyparse del analizador sintáctico pueda invocarla para reportar un error */
 void yyerror(const char*);
 
+extern char* buffer_error;
+void append_to_buffer(const char* texto);
+void reset_buffer(void);
 
 void inicializar_sintaxis(void) {
    iniciar_lista(&lista_declaraciones);
@@ -27,11 +30,6 @@ void inicializar_sintaxis(void) {
    iniciar_lista(&lista_no_reconocidos);
 }
 
-void agregar_error_sintactico(const char* mensaje, Ubicacion ubicacion) {   
-   UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS, 
-      strdup(mensaje), ubicacion);
-   agregar_elemento_lista(&lista_no_reconocidos, us);
-}
 
 
 extern FILE* yyin;
@@ -149,22 +147,25 @@ line
    | declaracion '\n' 
    | prototipo_funcion '\n'
    | definicion_funcion '\n'
-   | sentencia '\n'
-   | exp '\n'
-   | asignacion_global ';' '\n'
-   | asignacion_global '\n'
    | error '\n' {
-      agregar_error_sintactico("Error sintáctico", 
-         (Ubicacion){ yylloc.first_line, yylloc.first_column });
-      yyerrok;
+    UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS,
+        strdup(buffer_error),
+        (Ubicacion){ @1.first_line, @1.first_column });
+    agregar_elemento_lista(&lista_no_reconocidos, us);
+    reset_buffer();
+    yyerrok;
    }
    | error ';' {
-      agregar_error_sintactico("Error sintáctico", 
-         (Ubicacion){ yylloc.first_line, yylloc.first_column });
-      yyerrok;
+    UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS,
+        strdup(buffer_error),
+        (Ubicacion){ @1.first_line, @1.first_column });
+    agregar_elemento_lista(&lista_no_reconocidos, us);
+    reset_buffer();
+    yyerrok;
    }
  ;
 
+/* ------------------ EXPRESIONES ------------------ */
 exp
    : primary_exp
    | exp INCR
@@ -209,21 +210,6 @@ primary_exp
    | IDENTIFICADOR
    | LITERAL_STRING
    | '(' exp ')'
-   ;
-
-asignacion_global
-   : IDENTIFICADOR '=' IDENTIFICADOR {
-      // Capturar siempre la asignación como estructura no reconocida
-      char* texto = malloc(strlen($1) + strlen($3) + 10);
-      sprintf(texto, "%s = %s;", $1, $3);
-      
-      UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS, 
-         texto, (Ubicacion){ yylloc.first_line, yylloc.first_column });
-      agregar_elemento_lista(&lista_no_reconocidos, us);
-      
-      free($1);
-      free($3);
-   }
    ;
 
 /* ------------------ DECLARACIONES DE VARIABLES ------------------ */
@@ -615,7 +601,7 @@ int main(int argc, char *argv[]) {
        fclose(salida);
    }
    fclose(entrada);
-
+   free(buffer_error);
 
    liberar_memoria_lista(&lista_declaraciones);
    liberar_memoria_lista(&lista_funciones);

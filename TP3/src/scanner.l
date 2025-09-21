@@ -12,6 +12,27 @@
 /* Es indispensable que incluyamos el archivo de cabecera con las definiciones de YACC (*.tab.h) que se genera a partir del archivo fuente de YACC (*.y) */
 #include "parser.tab.h"
 
+char* buffer_error = NULL;
+size_t buffer_len = 0;
+size_t buffer_cap = 0;
+
+void append_to_buffer(const char* texto) {
+    size_t len = strlen(texto);
+    if (buffer_len + len + 1 >= buffer_cap) {
+        buffer_cap = (buffer_cap + len + 1) * 2;
+        buffer_error = realloc(buffer_error, buffer_cap);
+    }
+    memcpy(buffer_error + buffer_len, texto, len);
+    buffer_len += len;
+    buffer_error[buffer_len] = '\0';
+}
+
+void reset_buffer() {
+    buffer_len = 0;
+    if (buffer_error != NULL)
+        buffer_error[0] = '\0';
+}
+
 %}
 
     /* La siguiente línea define explícitamente a yytext como un puntero a un caracter ( char* yytext; ). Ésta es la opción por defecto si no se pone nada. */
@@ -41,131 +62,140 @@ octdigito [0-7]
     reinicializarUbicacion();
 
 0[xX]{hexdigito}+ {
+    append_to_buffer(yytext);
     yylloc.last_column += yyleng;
     yylval.unsigned_long_type = strtoul(yytext, NULL, 16);
     return TOKEN_CONST;
 }
 
 0{octdigito}* {
+    append_to_buffer(yytext);
     yylloc.last_column += yyleng;
     yylval.unsigned_long_type = strtoul(yytext, NULL, 8);
     return TOKEN_CONST;
 }
 
 {digito}+"."{digito}+([eE][+-]?{digito}+)?[fFlL]? {
+    append_to_buffer(yytext);
     yylloc.last_column += yyleng;
     yylval.double_type = strtod(yytext, NULL);
     return TOKEN_CONST;
 }
 
 \'([^\\']|\\[nt0'"\\]|\\[0-7]{1,3}|\\x{hexdigito}+)?\' {
+    append_to_buffer(yytext);
     yylloc.last_column += yyleng;
     yylval.char_type = yytext[0]; 
     return TOKEN_CONST;
 }
 
 [1-9]{digito}* {
+    append_to_buffer(yytext);
     yylloc.last_column += yyleng;
     yylval.unsigned_long_type = strtoul(yytext, NULL, 10);
     return TOKEN_CONST;
 }
 
-"auto"      { yylloc.last_column += yyleng; return AUTO; }
-"extern"    { yylloc.last_column += yyleng; return EXTERN; }
-"register"  { yylloc.last_column += yyleng; return REGISTER; }
-"static"    { yylloc.last_column += yyleng; return STATIC; }
-"typedef"   { yylloc.last_column += yyleng; return TYPEDEF; }
+"auto"      {  append_to_buffer(yytext); yylloc.last_column += yyleng; return AUTO; }
+"extern"    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return EXTERN; }
+"register"  {  append_to_buffer(yytext); yylloc.last_column += yyleng; return REGISTER; }
+"static"    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return STATIC; }
+"typedef"   {  append_to_buffer(yytext); yylloc.last_column += yyleng; return TYPEDEF; }
 
-"char"      { yylloc.last_column += yyleng; return CHAR; }
-"double"    { yylloc.last_column += yyleng; return DOUBLE; }
-"float"     { yylloc.last_column += yyleng; return FLOAT; }
-"int"       { yylloc.last_column += yyleng; return INT; }
-"long"      { yylloc.last_column += yyleng; return LONG; }
-"short"     { yylloc.last_column += yyleng; return SHORT; }
-"signed"    { yylloc.last_column += yyleng; return SIGNED; }
-"unsigned"  { yylloc.last_column += yyleng; return UNSIGNED; }
-"void"      { yylloc.last_column += yyleng; return VOID; }
+"char"      {  append_to_buffer(yytext); yylloc.last_column += yyleng; return CHAR; }
+"double"    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return DOUBLE; }
+"float"     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return FLOAT; }
+"int"       {  append_to_buffer(yytext); yylloc.last_column += yyleng; return INT; }
+"long"      {  append_to_buffer(yytext); yylloc.last_column += yyleng; return LONG; }
+"short"     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return SHORT; }
+"signed"    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return SIGNED; }
+"unsigned"  {  append_to_buffer(yytext); yylloc.last_column += yyleng; return UNSIGNED; }
+"void"      {  append_to_buffer(yytext); yylloc.last_column += yyleng; return VOID; }
 
-"const"     { yylloc.last_column += yyleng; return CONST; }
-"volatile"  { yylloc.last_column += yyleng; return VOLATILE; }
+"const"     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return CONST; }
+"volatile"  {  append_to_buffer(yytext); yylloc.last_column += yyleng; return VOLATILE; }
 
-"struct"    { yylloc.last_column += yyleng; return STRUCT; }
-"union"     { yylloc.last_column += yyleng; return UNION; }
+"struct"    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return STRUCT; }
+"union"     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return UNION; }
 
-"enum"      { yylloc.last_column += yyleng; return ENUM; }
+"enum"      {  append_to_buffer(yytext); yylloc.last_column += yyleng; return ENUM; }
 
-"case"      { yylloc.last_column += yyleng; return CASE; }
-"default"   { yylloc.last_column += yyleng; return DEFAULT; }
+"case"      {  append_to_buffer(yytext); yylloc.last_column += yyleng; return CASE; }
+"default"   {  append_to_buffer(yytext); yylloc.last_column += yyleng; return DEFAULT; }
 
-"if"        { yylloc.last_column += yyleng; return IF; }
-"else"      { yylloc.last_column += yyleng; return ELSE; }
-"switch"    { yylloc.last_column += yyleng; return SWITCH; }
+"if"        {  append_to_buffer(yytext); yylloc.last_column += yyleng; return IF; }
+"else"      {  append_to_buffer(yytext); yylloc.last_column += yyleng; return ELSE; }
+"switch"    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return SWITCH; }
 
-"do"        { yylloc.last_column += yyleng; return DO; }
-"for"       { yylloc.last_column += yyleng; return FOR; }
-"while"     { yylloc.last_column += yyleng; return WHILE; }
+"do"        {  append_to_buffer(yytext); yylloc.last_column += yyleng; return DO; }
+"for"       {  append_to_buffer(yytext); yylloc.last_column += yyleng; return FOR; }
+"while"     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return WHILE; }
 
-"break"     { yylloc.last_column += yyleng; return BREAK; }
-"continue"  { yylloc.last_column += yyleng; return CONTINUE; }
-"goto"      { yylloc.last_column += yyleng; return GOTO; }
-"return"    { yylloc.last_column += yyleng; return RETURN; }
+"break"     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return BREAK; }
+"continue"  {  append_to_buffer(yytext); yylloc.last_column += yyleng; return CONTINUE; }
+"goto"      {  append_to_buffer(yytext); yylloc.last_column += yyleng; return GOTO; }
+"return"    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return RETURN; }
 
-"sizeof"    { yylloc.last_column += yyleng; return SIZEOF; }
+"sizeof"    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return SIZEOF; }
 
 [a-zA-Z_][a-zA-Z0-9_]* {
+    append_to_buffer(yytext);
     yylloc.last_column += yyleng;
     yylval.str = strdup(yytext);
     return IDENTIFICADOR;
 }
 
 \"([^"\\]|\\.)*\" {
+    append_to_buffer(yytext);
     yylloc.last_column += yyleng;
     yylval.str = strdup(yytext);
     return LITERAL_STRING;
 }
 
-"++"    { yylloc.last_column += yyleng; return INCR; }   
-"--"    { yylloc.last_column += yyleng; return DEC; }  
+"++"    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return INCR; }   
+"--"    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return DEC; }  
 
-"*"     { yylloc.last_column += yyleng; return '*'; }
-"/"     { yylloc.last_column += yyleng; return '/'; }
+"*"     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return '*'; }
+"/"     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return '/'; }
 
-"+"     { yylloc.last_column += yyleng; return '+'; }
-"-"     { yylloc.last_column += yyleng; return '-'; }
+"+"     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return '+'; }
+"-"     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return '-'; }
 
-"<"     { yylloc.last_column += yyleng; return '<'; }
-">"     { yylloc.last_column += yyleng; return '>'; }
-"<="    { yylloc.last_column += yyleng; return MENOR_IGUAL; }
-">="    { yylloc.last_column += yyleng; return MAYOR_IGUAL; }
+"<"     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return '<'; }
+">"     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return '>'; }
+"<="    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return MENOR_IGUAL; }
+">="    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return MAYOR_IGUAL; }
 
-"=="    { yylloc.last_column += yyleng; return IGUALDAD; }
-"!="    { yylloc.last_column += yyleng; return NO_IGUALDAD; }
+"=="    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return IGUALDAD; }
+"!="    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return NO_IGUALDAD; }
 
-"&&"    { yylloc.last_column += yyleng; return AND; }
-"||"    { yylloc.last_column += yyleng; return OR; }
+"&&"    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return AND; }
+"||"    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return OR; }
 
-"="     { yylloc.last_column += yyleng; return '='; }
-"+="    { yylloc.last_column += yyleng; return ASSIGN_ADD; }
-"-="    { yylloc.last_column += yyleng; return ASSIGN_SUB; }
-"*="    { yylloc.last_column += yyleng; return ASSIGN_MULT; }
-"/="    { yylloc.last_column += yyleng; return ASSIGN_DIV; }
+"="     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return '='; }
+"+="    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return ASSIGN_ADD; }
+"-="    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return ASSIGN_SUB; }
+"*="    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return ASSIGN_MULT; }
+"/="    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return ASSIGN_DIV; }
 
-"("     { yylloc.last_column += yyleng; return '('; }
-")"     { yylloc.last_column += yyleng; return ')'; }
-","     { yylloc.last_column += yyleng; return ','; }
+"("     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return '('; }
+")"     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return ')'; }
+","     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return ','; }
 
-"{" { yylloc.last_column += yyleng; return '{'; }
-"}" { yylloc.last_column += yyleng; return '}'; }
+"{" {  append_to_buffer(yytext); yylloc.last_column += yyleng; return '{'; }
+"}" {  append_to_buffer(yytext); yylloc.last_column += yyleng; return '}'; }
 
-";"     { yylloc.last_column += yyleng; return ';'; }
+";"     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return ';'; }
 
-":"     { yylloc.last_column += yyleng; return ':'; }
+":"     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return ':'; }
 
-[ \t]+ { yylloc.first_column = yylloc.last_column += yyleng; }
+[ \t]+ {  append_to_buffer(yytext); yylloc.first_column = yylloc.last_column += yyleng; }
 
 \n {
+        append_to_buffer(yytext);
         yylloc.first_line = yylloc.last_line += yyleng;
         yylloc.first_column = yylloc.last_column = INICIO_CONTEO_COLUMNA;
+        reset_buffer();
         return '\n';
     }
 
@@ -176,6 +206,7 @@ octdigito [0-7]
         strdup(yytext), 
         (Ubicacion){ yylloc.first_line, yylloc.first_column });
     agregar_elemento_lista(&lista_no_reconocidos, us);
+
 }
 
 
