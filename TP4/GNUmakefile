@@ -34,6 +34,7 @@ $(program1)_LDADD:=$($(program1)_SOURCES)
 
 # Add here the options to be passed to CC for the preprocessing phase for $(program1)
 $(program1)_CPPFLAGS=
+$(program1)_CPPFLAGS += -I./include
 # Add here the options to be passed to CC for $(program1)
 $(program1)_CFLAGS=
 # Add here the options to be passed to CC for the assembling phase for $(program1)
