@@ -1,7 +1,7 @@
 #ifndef NO_RECONOCIDO_H
 #define NO_RECONOCIDO_H
 
-#include "../sintaxis.h"
+#include "../ts.h"
 #include "../utils.h"
 #include <stdio.h>
 

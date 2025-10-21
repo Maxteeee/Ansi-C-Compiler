@@ -5,13 +5,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "../include/sintaxis.h"
 #include "../include/general.h"
 #include "../include/utils.h"
 #include "../include/categorias/declaraciones.h"
 #include "../include/categorias/funciones.h"
 #include "../include/categorias/no_reconocido.h"
-
+#include "../include/ts.h"
 
    /* Declaración de la funcion yylex del analizador léxico, necesaria para que la funcion yyparse del analizador sintáctico pueda invocarla cada vez que solicite un nuevo token */
 extern int yylex(void);
@@ -23,8 +22,7 @@ void agregar_al_buffer(const char* texto);
 void reset_buffer(void);
 
 void inicializar_sintaxis(void) {
-   iniciar_lista(&lista_declaraciones);
-   iniciar_lista(&lista_funciones);
+   iniciar_TS();
    iniciar_lista(&lista_no_reconocidos);
 }
 
@@ -85,16 +83,7 @@ extern FILE* yyin;
 %type <ptr> lista_identificadores
 %type <ptr> asignacion_opt exp declarador
 
-
 %type <ptr> parametros_opt lista_parametros parametro
-
-%type <ptr> sentencia
-%type <ptr> sentencia_expr sentencia_compuesta
-%type <ptr> sentencia_if sentencia_switch
-%type <ptr> sentencia_while sentencia_do_while sentencia_for
-%type <ptr> sentencia_case sentencia_default
-%type <ptr> sentencia_continue sentencia_break sentencia_return 
-%type <ptr> lista_sentencias_opt lista_sentencias sentencia_expr_opt exp_opt
 
 /* Precedencia y asociatividad de operadores*/
 %right '=' ASIGNACION_SUMA ASIGNACION_RESTA ASIGNACION_MULT ASIGNACION_DIV
@@ -205,7 +194,7 @@ declaracion
               $1, listaVars[i],
               (Ubicacion){ yylloc.first_line, yylloc.first_column }
           );
-          agregar_elemento_lista(&lista_declaraciones, us);
+          TS_insertar(us);
           free(listaVars[i]);
       }
       free(listaVars);
@@ -288,7 +277,7 @@ prototipo_funcion
            $2, FUNC_PROTOTIPO, $1, params, cantidad,
            (Ubicacion){ yylloc.first_line, yylloc.first_column }
        );
-       agregar_elemento_lista(&lista_funciones, us);
+       TS_insertar(us);
        free($1);
        free($2);
    }
@@ -456,7 +445,7 @@ definicion_funcion
          $2, FUNC_DEFINICION, $1, params, cantidad,
          (Ubicacion){ @2.first_line, @2.first_column }
       );
-      agregar_elemento_lista(&lista_funciones, us);
+      TS_insertar(us);
       free($1);
       free($2);
     }
@@ -502,21 +491,17 @@ int main(int argc, char *argv[]) {
       }
     }
 
-   imprimir_declaraciones(salida);
-   fprintf(salida, "\n");
-   imprimir_funciones(salida);
-   fprintf(salida, "\n");
    imprimir_no_reconocidos(salida);
 
    if (salida != stdout) {
        fclose(salida);
    }
+
    fclose(entrada);
    free(buffer_error);
 
-   liberar_memoria_lista(&lista_declaraciones);
-   liberar_memoria_lista(&lista_funciones);
    liberar_memoria_lista(&lista_no_reconocidos);
+   liberar_TS();
 
 
    return 0;

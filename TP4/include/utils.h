@@ -1,7 +1,7 @@
 #ifndef UTILS_H
 #define UTILS_H
 
-#include "./sintaxis.h"
+#include "./ts.h"
 
 typedef struct {
     UnidadSintactica *items;

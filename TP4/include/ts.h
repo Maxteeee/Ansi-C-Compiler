@@ -1,5 +1,5 @@
-#ifndef SINTAXIS_H
-#define SINTAXIS_H
+#ifndef TS_H_
+#define TS_H_
 
 #include "general.h"
 #include <stddef.h>
@@ -33,5 +33,19 @@ typedef struct {
     };
 } UnidadSintactica;
 
+typedef struct {
+    UnidadSintactica *items;
+    size_t longitud;
+    size_t capacidad;
+} TablaSimbolos;
+
+extern TablaSimbolos TS;
+
+void iniciar_TS();
+UnidadSintactica* TS_buscar(const char* nombre);
+void TS_insertar(UnidadSintactica us);
+void TS_imprimir_variables();
+void TS_imprimir_funciones();
+void liberar_TS();
 
 #endif
