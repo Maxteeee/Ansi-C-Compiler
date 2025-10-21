@@ -149,29 +149,29 @@ exp
    | exp '-' exp
    | exp '*' exp 
        {
-        // Guardamos los valores originales de los operandos
+    
         const char* rawIzq = $1;
         const char* rawDer = $3;
 
-        // Obtenemos los tipos reales desde la TS si son identificadores
+      
         char* tipoIzq = strdup(TS_es_identificador(rawIzq) ? TS_buscar_tipo(rawIzq) : rawIzq);
         char* tipoDer = strdup(TS_es_identificador(rawDer) ? TS_buscar_tipo(rawDer) : rawDer);
 
         char* tipoResultado = NULL;
 
-        // Validación semántica
+     
         if (!TS_tipos_compatibles_para_mult(tipoIzq, tipoDer)) {
             fprintf(stdout, "%d:%d: Operandos invalidos del operador binario * (tienen '%s' y '%s')\n",
                     @2.first_line, @2.first_column, tipoIzq, tipoDer);
             tipoResultado = strdup("error");
         } else {
-            // Aquí podrías hacer reglas de promoción si querés
-            tipoResultado = strdup("int");  
+      
+            tipoResultado = strdup(tipoIzq);  
         }
 
         $$ = tipoResultado;
 
-        // Liberamos memoria temporal
+  
         free(tipoIzq);
         free(tipoDer);
         free($1);
@@ -208,7 +208,7 @@ argument_list
 
 
 primary_exp
-   : TOKEN_CONST        { $$ = strdup("int"); }       /* simplificado */
+   : TOKEN_CONST        { $$ = strdup("int"); }    // Lo dejamos como INT para simplificar, ya que FLEX no distingue entre tipos de constantes numéricas  
    | IDENTIFICADOR      { $$ = strdup($1); free($1); }
    | LITERAL_CADENA     { $$ = strdup("char*"); }
    | '(' exp ')'        { $$ = $2; }     

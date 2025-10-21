@@ -4,7 +4,7 @@ a : int, linea 2
 c : char, linea 3
 
 * Listado de funciones declaradas y definidas:
-main() : int, linea 1
+main: definicion, input: void, retorna: int, linea 1
 
 
 * Listado de estructuras sintacticas no reconocidas:

@@ -1,4 +1,5 @@
 #include "../include/ts.h"
+#include "../include/categorias/funciones.h"
 
 ListaUnidadSintactica TS;
 
@@ -61,17 +62,27 @@ void TS_imprimir_funciones(FILE *out) {
     for (size_t i = 0; i < TS.longitud; i++) {
         UnidadSintactica *us = &TS.items[i];
         if (us->categoria == CAT_DEFINICION_EXTERNA) {
-            fprintf(out, "%s(", us->lexema ? us->lexema : "(sin nombre)");
-            for (uint32_t j = 0; j < us->cantidadParametros; j++) {
-                fprintf(out, "%s %s",
-                        us->parametros[j].tipo ? us->parametros[j].tipo : "(sin tipo)",
-                        us->parametros[j].nombre ? us->parametros[j].nombre : "(sin nombre)");
-                if (j + 1 < us->cantidadParametros) fprintf(out, ", ");
+            hay_funciones = 1;
+
+            const char* tipo_func = (us->tipo == FUNC_PROTOTIPO) ? "declaracion" : "definicion";
+
+            fprintf(out, "%s: %s, input: ", 
+                    us->lexema ? us->lexema : "(sin nombre)", tipo_func);
+
+            if (us->cantidadParametros == 0 || us->parametros == NULL) {
+                fprintf(out, "void");
+            } else {
+                for (uint32_t j = 0; j < us->cantidadParametros; j++) {
+                    fprintf(out, "%s %s",
+                            us->parametros[j].tipo ? us->parametros[j].tipo : "(sin tipo)",
+                            us->parametros[j].nombre ? us->parametros[j].nombre : "(sin nombre)");
+                    if (j + 1 < us->cantidadParametros) fprintf(out, ", ");
+                }
             }
-            fprintf(out, ") : %s, linea %u\n",
+
+            fprintf(out, ", retorna: %s, linea %u\n",
                     us->tipoRetorno ? us->tipoRetorno : "(sin tipo)",
                     us->ubicacion.linea);
-            hay_funciones = 1;
         }
     }
 
