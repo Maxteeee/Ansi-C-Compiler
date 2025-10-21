@@ -37,15 +37,16 @@ typedef struct {
     UnidadSintactica *items;
     size_t longitud;
     size_t capacidad;
-} TablaSimbolos;
+} ListaUnidadSintactica;
 
-extern TablaSimbolos TS;
+extern ListaUnidadSintactica TS;
 
-void iniciar_TS();
+
 UnidadSintactica* TS_buscar(const char* nombre);
 void TS_insertar(UnidadSintactica us);
 void TS_imprimir_variables();
 void TS_imprimir_funciones();
-void liberar_TS();
+
+const ListaUnidadSintactica* obtener_lista_tabla_simbolos(void);
 
 #endif

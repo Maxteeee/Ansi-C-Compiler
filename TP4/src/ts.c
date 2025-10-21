@@ -1,11 +1,9 @@
 #include "../include/ts.h"
 
-TablaSimbolos TS;
+ListaUnidadSintactica TS;
 
-void iniciar_TS() {
-    TS.items = NULL;
-    TS.longitud = 0;
-    TS.capacidad = 0;
+const ListaUnidadSintactica* obtener_lista_tabla_simbolos(void) {
+    return &TS;
 }
 
 UnidadSintactica* TS_buscar(const char* nombre) {
@@ -22,7 +20,7 @@ void TS_insertar(UnidadSintactica us) {
     if (existente) {
         printf("%d:%d: Error semántico: '%s' ya fue declarado.\n",
                us.ubicacion.linea, us.ubicacion.columna, us.lexema);
-        return; // no insertar duplicado
+        return; 
     }
 
     if (TS.longitud >= TS.capacidad) {
@@ -59,21 +57,3 @@ void TS_imprimir_funciones() {
     }
 }
 
-void liberar_TS() {
-    for (size_t i = 0; i < TS.longitud; i++) {
-        UnidadSintactica *us = &TS.items[i];
-        if (us->lexema) free(us->lexema);
-        if (us->tipoRetorno) free(us->tipoRetorno);
-        if (us->parametros) {
-            for (uint32_t j = 0; j < us->cantidadParametros; j++) {
-                free(us->parametros[j].tipo);
-                free(us->parametros[j].nombre);
-            }
-            free(us->parametros);
-        }
-    }
-    free(TS.items);
-    TS.items = NULL;
-    TS.longitud = 0;
-    TS.capacidad = 0;
-}

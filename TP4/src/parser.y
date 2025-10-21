@@ -22,8 +22,8 @@ void agregar_al_buffer(const char* texto);
 void reset_buffer(void);
 
 void inicializar_sintaxis(void) {
-   iniciar_TS();
    iniciar_lista(&lista_no_reconocidos);
+   iniciar_lista(&TS);
 }
 
 
@@ -55,7 +55,7 @@ extern FILE* yyin;
    double double_type;
    char char_type;
    char* str;
-   void* ptr;  // usaremos esto para ElementoEntrada* arrays
+   void* ptr;  
 }
 
 
@@ -81,9 +81,12 @@ extern FILE* yyin;
 %token <str> IDENTIFICADOR
 %type <str> tipo_basico modificador_opcional tipo_primario
 %type <ptr> lista_identificadores
-%type <ptr> asignacion_opt exp declarador
+%type <ptr> asignacion_opt declarador
 
 %type <ptr> parametros_opt lista_parametros parametro
+
+%type <str> exp primary_exp
+
 
 /* Precedencia y asociatividad de operadores*/
 %right '=' ASIGNACION_SUMA ASIGNACION_RESTA ASIGNACION_MULT ASIGNACION_DIV
@@ -137,14 +140,14 @@ line
 
 /* ------------------ EXPRESIONES ------------------ */
 exp
-   : primary_exp
+   : primary_exp 
    | exp INCR
    | exp DEC
    | INCR exp
    | DEC exp
    | exp '+' exp
    | exp '-' exp
-   | exp '*' exp
+   | exp '*' exp 
    | exp '/' exp
    | exp '<' exp
    | exp '>' exp
@@ -176,10 +179,10 @@ argument_list
 
 
 primary_exp
-   : TOKEN_CONST
-   | IDENTIFICADOR
-   | LITERAL_CADENA
-   | '(' exp ')'
+   : TOKEN_CONST       
+   | IDENTIFICADOR      
+   | LITERAL_CADENA    
+   | '(' exp ')'       
    ;
 
 /* ------------------ DECLARACIONES DE VARIABLES ------------------ */
@@ -501,7 +504,7 @@ int main(int argc, char *argv[]) {
    free(buffer_error);
 
    liberar_memoria_lista(&lista_no_reconocidos);
-   liberar_TS();
+   liberar_memoria_lista(&TS);
 
 
    return 0;
