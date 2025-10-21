@@ -5,6 +5,8 @@
 #include <stddef.h>
 #include <string.h>
 #include <stdint.h>
+#include <stdio.h>
+
 
 typedef enum {
     CAT_EXPRESION,
@@ -44,9 +46,13 @@ extern ListaUnidadSintactica TS;
 
 UnidadSintactica* TS_buscar(const char* nombre);
 void TS_insertar(UnidadSintactica us);
-void TS_imprimir_variables();
-void TS_imprimir_funciones();
+void TS_imprimir_variables(FILE *out);
+void TS_imprimir_funciones(FILE *out);
 
 const ListaUnidadSintactica* obtener_lista_tabla_simbolos(void);
+
+int TS_es_identificador(const char* valor);
+char* TS_buscar_tipo(const char* nombre);
+int TS_tipos_compatibles_para_mult(const char* tipo1, const char* tipo2);
 
 #endif

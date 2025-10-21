@@ -34,26 +34,68 @@ void TS_insertar(UnidadSintactica us) {
     TS.items[TS.longitud++] = us;
 }
 
-void TS_imprimir_variables() {
-    printf("\n📄 Variables declaradas:\n");
+void TS_imprimir_variables(FILE *out) {
+    fprintf(out, "* Listado de variables declaradas (tipo de dato y numero de linea):\n");
+
+    int hay_variables = 0;
     for (size_t i = 0; i < TS.longitud; i++) {
-        if (TS.items[i].categoria == CAT_DECLARACION) {
-            printf("  %s : %s\n", TS.items[i].lexema, TS.items[i].tipoRetorno);
+        UnidadSintactica *us = &TS.items[i];
+        if (us->categoria == CAT_DECLARACION) {
+            fprintf(out, "%s : %s, linea %u\n",
+                    us->lexema ? us->lexema : "(sin nombre)",
+                    us->tipoRetorno ? us->tipoRetorno : "(sin tipo)",
+                    us->ubicacion.linea);
+            hay_variables = 1;
         }
+    }
+
+    if (!hay_variables) {
+        fprintf(out, "-\n");
     }
 }
 
-void TS_imprimir_funciones() {
-    printf("\n📄 Funciones declaradas/definidas:\n");
+void TS_imprimir_funciones(FILE *out) {
+    fprintf(out, "* Listado de funciones declaradas y definidas:\n");
+
+    int hay_funciones = 0;
     for (size_t i = 0; i < TS.longitud; i++) {
-        if (TS.items[i].categoria == CAT_DEFINICION_EXTERNA) {
-            printf("  %s(", TS.items[i].lexema);
-            for (uint32_t j = 0; j < TS.items[i].cantidadParametros; j++) {
-                printf("%s %s", TS.items[i].parametros[j].tipo, TS.items[i].parametros[j].nombre);
-                if (j + 1 < TS.items[i].cantidadParametros) printf(", ");
+        UnidadSintactica *us = &TS.items[i];
+        if (us->categoria == CAT_DEFINICION_EXTERNA) {
+            fprintf(out, "%s(", us->lexema ? us->lexema : "(sin nombre)");
+            for (uint32_t j = 0; j < us->cantidadParametros; j++) {
+                fprintf(out, "%s %s",
+                        us->parametros[j].tipo ? us->parametros[j].tipo : "(sin tipo)",
+                        us->parametros[j].nombre ? us->parametros[j].nombre : "(sin nombre)");
+                if (j + 1 < us->cantidadParametros) fprintf(out, ", ");
             }
-            printf(") : %s\n", TS.items[i].tipoRetorno);
+            fprintf(out, ") : %s, linea %u\n",
+                    us->tipoRetorno ? us->tipoRetorno : "(sin tipo)",
+                    us->ubicacion.linea);
+            hay_funciones = 1;
         }
+    }
+
+    if (!hay_funciones) {
+        fprintf(out, "-\n");
     }
 }
 
+int TS_es_identificador(const char* valor) {
+    return TS_buscar(valor) != NULL;
+}
+
+char* TS_buscar_tipo(const char* nombre) {
+    UnidadSintactica* elem = TS_buscar(nombre);
+    return elem ? elem->tipoRetorno : NULL;
+}
+
+int TS_tipos_compatibles_para_mult(const char* tipo1, const char* tipo2) {
+    if (!tipo1 || !tipo2) return 0;
+    const char* tiposValidos[] = {"int", "float", "double", "long", NULL};
+    int valido1 = 0, valido2 = 0;
+    for (int i = 0; tiposValidos[i]; i++) {
+        if (strcmp(tiposValidos[i], tipo1) == 0) valido1 = 1;
+        if (strcmp(tiposValidos[i], tipo2) == 0) valido2 = 1;
+    }
+    return valido1 && valido2;
+}

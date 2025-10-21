@@ -1,0 +1,14 @@
+4:7: Operandos invalidos del operador binario * (tienen 'int' y 'char')
+* Listado de variables declaradas (tipo de dato y numero de linea):
+a : int, linea 2
+c : char, linea 3
+
+* Listado de funciones declaradas y definidas:
+main() : int, linea 1
+
+
+* Listado de estructuras sintacticas no reconocidas:
+-
+
+* Listado de cadenas no reconocidas:
+-

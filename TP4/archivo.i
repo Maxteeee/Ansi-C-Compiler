@@ -1,3 +1,5 @@
-int a;
-double a;
-int a;
+int main(){
+    int a;
+    char c;
+    a * c;
+}
