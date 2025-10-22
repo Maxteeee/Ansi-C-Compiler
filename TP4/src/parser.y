@@ -41,7 +41,7 @@ extern FILE* yyin;
 
 
    /* Para requirle a Bison que describa más detalladamente los mensajes de error al invocar a yyerror */
-%error-verbose
+%define parse.error verbose
    /* Nota: esta directiva (escrita de esta manera) quedó obsoleta a partir de Bison v3.0, siendo reemplazada por la directiva: %define parse.error verbose */
 
 
@@ -55,7 +55,7 @@ extern FILE* yyin;
    double double_type;
    char char_type;
    char* str;
-   void* ptr;  
+   void* ptr;
 }
 
 
@@ -82,9 +82,8 @@ extern FILE* yyin;
 %type <str> tipo_basico modificador_opcional tipo_primario
 %type <ptr> lista_identificadores
 %type <ptr> asignacion_opt declarador
-
 %type <ptr> parametros_opt lista_parametros parametro
-
+%type <ptr> argument_list argument_list_opt
 %type <str> exp primary_exp
 
 
@@ -191,7 +190,96 @@ exp
    | exp ASIGNACION_RESTA exp
    | exp ASIGNACION_MULT exp
    | exp ASIGNACION_DIV exp
-   | exp '(' argument_list_opt ')'
+   | exp '(' argument_list_opt ')' {
+      const char* nombreFuncion = $1;
+      ElementoEntrada* args = (ElementoEntrada*)$3;
+      int cantidadArgs = 0;
+
+      if (args != NULL) {
+         while (args[cantidadArgs].nombre != NULL)
+               cantidadArgs++;
+      }
+
+      UnidadSintactica* simbolo = TS_buscar(nombreFuncion);
+
+      if (!simbolo) {
+         // Caso 1: función no declarada
+         char* msg = malloc(256);
+         sprintf(msg, "Funcion '%s' sin declarar", nombreFuncion);
+         agregar_error_semantico(@1.first_line, @1.first_column, msg, NULL);
+         free(msg);
+         $$ = strdup("error");
+      } else if (simbolo->categoria != CAT_DEFINICION_EXTERNA &&
+                  simbolo->categoria != CAT_DECLARACION) {
+         // Caso 2: el identificador no es una función
+         char* nota = malloc(64);
+         sprintf(nota, "declarado aqui: %d:%d", simbolo->ubicacion.linea, simbolo->ubicacion.columna);
+         char* msg = malloc(256);
+         sprintf(msg, "El objeto invocado '%s' no es una funcion", nombreFuncion);
+         agregar_error_semantico(@1.first_line, @1.first_column, msg, nota);
+         free(msg);
+         free(nota);
+         $$ = strdup("error");
+      } else {
+         // Caso 6: No se ignora el valor de retorno void como deberia ser
+         if (simbolo->tipoRetorno && strcmp(simbolo->tipoRetorno, "void") == 0) {
+               char* msg = strdup("No se ignora el valor de retorno void como deberia ser");
+               agregar_error_semantico(@1.first_line, @1.first_column, msg, NULL);
+               free(msg);
+               $$ = strdup("error");
+         } 
+         else if (cantidadArgs < simbolo->cantidadParametros) {
+               // Caso 3: insuficientes argumentos
+               char* nota = malloc(64);
+               sprintf(nota, "declarado aqui: %d:%d", simbolo->ubicacion.linea, simbolo->ubicacion.columna);
+               char* msg = malloc(256);
+               sprintf(msg, "Insuficientes argumentos para la funcion '%s'", nombreFuncion);
+               agregar_error_semantico(@1.first_line, @1.first_column, msg, nota);
+               free(msg);
+               free(nota);
+               $$ = strdup("error");
+         } 
+         else if (cantidadArgs > simbolo->cantidadParametros) {
+               // Caso 4: demasiados argumentos
+               char* nota = malloc(64);
+               sprintf(nota, "declarado aqui: %d:%d", simbolo->ubicacion.linea, simbolo->ubicacion.columna);
+               char* msg = malloc(256);
+               sprintf(msg, "Demasiados argumentos para la funcion '%s'", nombreFuncion);
+               agregar_error_semantico(@1.first_line, @1.first_column, msg, nota);
+               free(msg);
+               free(nota);
+               $$ = strdup("error");
+         } 
+         else {
+            // Caso 5: verificar tipos de argumentos
+            for (int i = 0; i < cantidadArgs; i++) {
+               const char* tipoParametro = simbolo->parametros[i].tipo;
+               const char* tipoArg = TS_es_identificador(args[i].nombre)
+                  ? TS_buscar_tipo(args[i].nombre)
+                  : args[i].tipo;
+
+               if (tipoParametro && tipoArg && strcmp(tipoParametro, tipoArg) != 0) {
+                  char* nota = malloc(128);
+                  sprintf(nota,
+                        "se esperaba '%s' pero el argumento es de tipo '%s': %d:%d",
+                        tipoParametro, tipoArg,
+                        simbolo->ubicacion.linea, simbolo->ubicacion.columna);
+                  char* msg = malloc(256);
+                  sprintf(msg, "Incompatibilidad de tipos para el argumento #%d de '%s'",
+                        i + 1, nombreFuncion);
+                  agregar_error_semantico(@3.first_line, @3.first_column, msg, nota);
+                  free(msg);
+                  free(nota);
+                  $$ = strdup("error");
+               }
+            }
+         }
+      }
+      free($1);
+   }
+
+
+
    ;
 
 
@@ -208,7 +296,7 @@ argument_list
 
 
 primary_exp
-   : TOKEN_CONST        { $$ = strdup("int"); }    // Lo dejamos como INT para simplificar, ya que FLEX no distingue entre tipos de constantes numéricas  
+   : TOKEN_CONST        { $$ = strdup("int"); }
    | IDENTIFICADOR      { $$ = strdup($1); free($1); }
    | LITERAL_CADENA     { $$ = strdup("char*"); }
    | '(' exp ')'        { $$ = $2; }     
@@ -300,20 +388,20 @@ asignacion_opt
 /* ------------------ PROTOTIPOS DE FUNCIONES ------------------ */
 prototipo_funcion
    : tipo_basico IDENTIFICADOR '(' parametros_opt ')' ';' {
-       ElementoEntrada* params = (ElementoEntrada*) $4;
-       int cantidad = 0;
-       if (params != NULL) {
-           while (params[cantidad].nombre != NULL) cantidad++;
-       }
-       UnidadSintactica us = US_crear_funcion(
-           $2, FUNC_PROTOTIPO, $1, params, cantidad,
-           (Ubicacion){ yylloc.first_line, yylloc.first_column }
-       );
-       TS_insertar(us);
-       free($1);
-       free($2);
+      ElementoEntrada* params = (ElementoEntrada*) $4;
+      int cantidad = 0;
+      if (params != NULL) {
+         while (params[cantidad].nombre != NULL) cantidad++;
+      }
+      UnidadSintactica us = US_crear_funcion(
+         $2, FUNC_PROTOTIPO, $1, params, cantidad,
+         (Ubicacion){ yylloc.first_line, yylloc.first_column }
+      );
+      TS_insertar(us);
+      free($1);
+      free($2);
    }
-   ;
+;
 
 
 parametros_opt
@@ -528,13 +616,10 @@ int main(int argc, char *argv[]) {
    fprintf(salida, "\n");
    TS_imprimir_funciones(salida);
    fprintf(salida, "\n");
-   //Impresion de errores semanticos (falta guardarlos en una lista e imprimirlos)
+   TS_imprimir_errores_semanticos(salida);
    fprintf(salida, "\n");
    imprimir_no_reconocidos(salida);
   
-
-  
-
    if (salida != stdout) {
        fclose(salida);
    }
@@ -544,6 +629,7 @@ int main(int argc, char *argv[]) {
 
    liberar_memoria_lista(&lista_no_reconocidos);
    liberar_memoria_lista(&TS);
+   TS_liberar_errores();
 
 
    return 0;

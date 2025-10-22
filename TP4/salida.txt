@@ -1,14 +1,60 @@
-4:7: Operandos invalidos del operador binario * (tienen 'int' y 'char')
+7:20: Error semántico: 'imprimir' ya fue declarado.
+11:24: Error semántico: 'incremento' ya fue declarado.
+15:66: Operandos invalidos del operador binario * (tienen 'c' y 'char*')
+15:70: Error semántico: 'c' ya fue declarado.
+48:5: Error semántico: 'incremento' ya fue declarado.
 * Listado de variables declaradas (tipo de dato y numero de linea):
-a : int, linea 2
-c : char, linea 3
+a : unsigned int, linea 15
+b : unsigned int, linea 15
+c : unsigned int, linea 15
+d : unsigned int, linea 15
+i : int, linea 18
+acumulador : float, linea 71
 
 * Listado de funciones declaradas y definidas:
-main: definicion, input: void, retorna: int, linea 1
+imprimir: definicion, input: void, retorna: void, linea 1
+incremento: declaracion, input: int y, retorna: int, linea 10
+potencia: definicion, input: double base, unsigned int exp, retorna: double, linea 70
 
+* Listado de errores semanticos:
+2:5: Funcion 'printf' sin declarar
 
 * Listado de estructuras sintacticas no reconocidas:
--
+"int imprimir = 2, compartida = -5;": linea 8
+"float potencia(float base, unsigned long);": linea 9
+"    const float e = potencia(1.0 * 2.0, 2 * 3) * (1.0 * 1), a, f = imprimir;": linea 14
+"": linea 17
+"        f(x);": linea 19
+"": linea 20
+"            c = incremento(c);": linea 21
+"            --i;": linea 22
+"": linea 23
+"": linea 24
+"": linea 27
+"": linea 28
+"": linea 29
+"            break;": linea 30
+"": linea 31
+"            1 = 1;": linea 32
+"            e  = 0;": linea 33
+"            return imprimir;": linea 34
+"": linea 35
+"    incremento();": linea 38
+"    potencia(a * 1.0, a * c, 3 * imprimir);": linea 39
+"    potencia(c * 3, e * 1.0);": linea 40
+"    potencia(3.0 * f, e * f);": linea 41
+"    potencia("++", incremento);": linea 42
+"    a = imprimir();": linea 43
+"    return "Terminado";": linea 44
+"": linea 45
+"": linea 53
+"": linea 61
+"            return ++x;": linea 62
+"": linea 63
+"            x += 2;": linea 64
+"": linea 65
+"    return x;": linea 66
+"": linea 67
 
 * Listado de cadenas no reconocidas:
--
+@double: linea 33, columna 15

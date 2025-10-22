@@ -41,6 +41,13 @@ typedef struct {
     size_t capacidad;
 } ListaUnidadSintactica;
 
+typedef struct {
+    unsigned int linea;
+    unsigned int columna;
+    char* mensaje;
+    char* nota; 
+} ErrorSemantico;
+
 extern ListaUnidadSintactica TS;
 
 
@@ -48,11 +55,14 @@ UnidadSintactica* TS_buscar(const char* nombre);
 void TS_insertar(UnidadSintactica us);
 void TS_imprimir_variables(FILE *out);
 void TS_imprimir_funciones(FILE *out);
+void TS_imprimir_errores_semanticos(FILE* out);
 
 const ListaUnidadSintactica* obtener_lista_tabla_simbolos(void);
 
 int TS_es_identificador(const char* valor);
 char* TS_buscar_tipo(const char* nombre);
 int TS_tipos_compatibles_para_mult(const char* tipo1, const char* tipo2);
+
+void liberar_errores();
 
 #endif
