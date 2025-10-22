@@ -159,14 +159,16 @@ exp
         char* tipoResultado = NULL;
 
      
-        if (!TS_tipos_compatibles_para_mult(tipoIzq, tipoDer)) {
-            fprintf(stdout, "%d:%d: Operandos invalidos del operador binario * (tienen '%s' y '%s')\n",
-                    @2.first_line, @2.first_column, tipoIzq, tipoDer);
-            tipoResultado = strdup("error");
-        } else {
-      
-            tipoResultado = strdup(tipoIzq);  
-        }
+         if (!TS_tipos_compatibles_para_mult(tipoIzq, tipoDer)) {
+         char* msg = malloc(256);
+         sprintf(msg, "Operandos invalidos del operador binario * (tienen '%s' y '%s')", tipoIzq, tipoDer);
+         agregar_error_semantico(@2.first_line, @2.first_column, msg, NULL);
+         free(msg);
+
+         tipoResultado = strdup("error");
+      } else {
+         tipoResultado = strdup(tipoIzq);
+      }
 
         $$ = tipoResultado;
 

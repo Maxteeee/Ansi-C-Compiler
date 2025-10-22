@@ -1,6 +1,5 @@
 7:20: Error semántico: 'imprimir' ya fue declarado.
 11:24: Error semántico: 'incremento' ya fue declarado.
-15:66: Operandos invalidos del operador binario * (tienen 'c' y 'char*')
 15:70: Error semántico: 'c' ya fue declarado.
 48:5: Error semántico: 'incremento' ya fue declarado.
 * Listado de variables declaradas (tipo de dato y numero de linea):
@@ -18,6 +17,7 @@ potencia: definicion, input: double base, unsigned int exp, retorna: double, lin
 
 * Listado de errores semanticos:
 2:5: Funcion 'printf' sin declarar
+15:66: Operandos invalidos del operador binario * (tienen 'c' y 'char*')
 
 * Listado de estructuras sintacticas no reconocidas:
 "int imprimir = 2, compartida = -5;": linea 8
