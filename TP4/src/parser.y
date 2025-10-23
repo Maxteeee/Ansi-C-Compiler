@@ -486,6 +486,22 @@ elemento_bloque
    : sentencia
    | declaracion
    | '\n'
+   | error ';' {
+       /*UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS,
+           strdup(buffer_error),
+           (Ubicacion){ @1.first_line, @1.first_column });
+       agregar_elemento_lista(&lista_no_reconocidos, us);
+       reset_buffer();
+       yyerrok;*/
+   }
+   | error '\n' {
+      /* UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS,
+           strdup(buffer_error),
+           (Ubicacion){ @1.first_line, @1.first_column });
+       agregar_elemento_lista(&lista_no_reconocidos, us);
+       reset_buffer();
+       yyerrok;*/
+   }
    ;
 
 sentencia_if
