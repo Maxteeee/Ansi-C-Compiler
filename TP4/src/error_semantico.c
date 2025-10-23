@@ -10,7 +10,7 @@ static struct {
 
 void agregar_error_semantico(unsigned int linea, unsigned int columna, const char* mensaje, const char* nota) {
     if (ListaErrores.longitud >= ListaErrores.capacidad) {
-        size_t nueva_capacidad = ListaErrores.capacidad == 0 ? 8 : ListaErrores.capacidad++;
+        size_t nueva_capacidad = ListaErrores.capacidad == 0 ? 8 : ListaErrores.capacidad * 2;
         ErrorSemantico* nuevos = realloc(ListaErrores.items, nueva_capacidad * sizeof(ErrorSemantico));
         if (!nuevos) return;
         ListaErrores.items = nuevos;
