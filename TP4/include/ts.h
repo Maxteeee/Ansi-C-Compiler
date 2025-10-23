@@ -61,8 +61,11 @@ const ListaUnidadSintactica* obtener_lista_tabla_simbolos(void);
 
 int TS_es_identificador(const char* valor);
 char* TS_buscar_tipo(const char* nombre);
-int TS_tipos_compatibles_para_mult(const char* tipo1, const char* tipo2);
 
-void liberar_errores();
+
+int TS_tipos_compatibles_para_mult(const char* tipo1, const char* tipo2);
+static int es_tipo_numerico(const char* tipo_base);
+static const char* extraer_tipo_base(const char* tipo);
+
 
 #endif

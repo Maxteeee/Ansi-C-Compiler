@@ -17,16 +17,16 @@ extern int yylex(void);
    /* Declaracion de la función yyerror para reportar errores, necesaria para que la función yyparse del analizador sintáctico pueda invocarla para reportar un error */
 void yyerror(const char*);
 
-extern char* buffer_error;
-void agregar_al_buffer(const char* texto);
-void reset_buffer(void);
-
 void inicializar_sintaxis(void) {
    iniciar_lista(&lista_no_reconocidos);
    iniciar_lista(&TS);
 }
 
+extern char* buffer_error;
+void agregar_al_buffer(const char* texto);
+void reset_buffer(void);
 
+char* tipo_declaracion_actual = NULL;
 
 extern FILE* yyin;
 %}
@@ -182,7 +182,7 @@ exp
    | exp '<' exp
    | exp '>' exp
    | '+' exp
-   | '-' exp 
+   | '-' exp
    | exp MENOR_IGUAL exp
    | exp MAYOR_IGUAL exp
    | exp IGUALDAD exp
@@ -305,20 +305,7 @@ primary_exp
 
 /* ------------------ DECLARACIONES DE VARIABLES ------------------ */
 declaracion
-  : tipo_basico lista_identificadores ';' {
-      char** listaVars = (char**)$2;
-      int cantidad = 0;
-      while (listaVars[cantidad] != NULL) cantidad++;
-
-      for (int i = 0; i < cantidad; i++) {
-          UnidadSintactica us = US_crear_declaracion_variable(
-              $1, listaVars[i],
-              (Ubicacion){ yylloc.first_line, yylloc.first_column }
-          );
-          TS_insertar(us);
-          free(listaVars[i]);
-      }
-      free(listaVars);
+  : tipo_basico primera_variable variables_adicionales ';' {
       free($1);
   }
   ;
@@ -356,22 +343,28 @@ tipo_primario
     | VOID     { $$ = strdup("void"); }
     ;
 
-
-lista_identificadores
+primera_variable
   : declarador {
-      char** arr = malloc(2 * sizeof(char*));
-      arr[0] = (char*)$1;
-      arr[1] = NULL;
-      $$ = (void*) arr;
+      char* tipo = $<str>0; 
+      UnidadSintactica us = US_crear_declaracion_variable(
+          tipo, (char*)$1,
+          (Ubicacion){ @1.first_line, @1.first_column }
+      );
+      TS_insertar(us);
+      tipo_declaracion_actual = strdup(tipo);
+      free($1);
   }
-  | lista_identificadores ',' declarador {
-      char** arr = (char**)$1;
-      int count = 0;
-      while (arr[count] != NULL) count++;
-      arr = realloc(arr, (count + 2) * sizeof(char*));
-      arr[count] = (char*)$3;
-      arr[count + 1] = NULL;
-      $$ = (void*) arr;
+  ;
+
+variables_adicionales
+  : 
+  | variables_adicionales ',' declarador {
+      UnidadSintactica us = US_crear_declaracion_variable(
+          tipo_declaracion_actual, (char*)$3,
+          (Ubicacion){ @3.first_line, @3.first_column }
+      );
+      TS_insertar(us);
+      free($3);
   }
   ;
 

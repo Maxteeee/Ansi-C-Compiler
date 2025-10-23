@@ -100,13 +100,52 @@ char* TS_buscar_tipo(const char* nombre) {
     return elem ? elem->tipoRetorno : NULL;
 }
 
+static const char* extraer_tipo_base(const char* tipo) {
+    if (!tipo) return NULL;
+    
+    // Buscar la última palabra (el tipo base)
+    const char* ultima_palabra = tipo;
+    const char* ptr = tipo;
+    
+    while (*ptr) {
+        if (*ptr == ' ') {
+            ultima_palabra = ptr + 1;
+        }
+        ptr++;
+    }
+    
+    return ultima_palabra;
+}
+
+// Función auxiliar para verificar si un tipo es numérico
+static int es_tipo_numerico(const char* tipo_base) {
+    if (!tipo_base) return 0;
+    
+    const char* tiposNumericos[] = {
+        "int", "float", "double", "long", "short", "char",
+        NULL
+    };
+    
+    for (int i = 0; tiposNumericos[i]; i++) {
+        if (strcmp(tiposNumericos[i], tipo_base) == 0) {
+            return 1;
+        }
+    }
+    
+    return 0;
+}
+
 int TS_tipos_compatibles_para_mult(const char* tipo1, const char* tipo2) {
     if (!tipo1 || !tipo2) return 0;
-    const char* tiposValidos[] = {"int", "float", "double", "long", NULL};
-    int valido1 = 0, valido2 = 0;
-    for (int i = 0; tiposValidos[i]; i++) {
-        if (strcmp(tiposValidos[i], tipo1) == 0) valido1 = 1;
-        if (strcmp(tiposValidos[i], tipo2) == 0) valido2 = 1;
+    
+    const char* base1 = extraer_tipo_base(tipo1);
+    const char* base2 = extraer_tipo_base(tipo2);
+    
+
+    if (!es_tipo_numerico(base1) || !es_tipo_numerico(base2)) {
+        return 0;
     }
-    return valido1 && valido2;
+    
+
+    return 1;
 }
