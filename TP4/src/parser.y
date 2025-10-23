@@ -63,7 +63,7 @@ extern FILE* yyin;
 %token INCR DEC
 
 /* Tokens de tipos básicos */
-%token CHAR DOUBLE FLOAT INT LONG SHORT SIGNED UNSIGNED VOID
+%token CHAR DOUBLE FLOAT INT LONG SHORT SIGNED UNSIGNED VOID CONST
 
 /* Tokens de control de flujo */
 %token IF ELSE SWITCH CASE DEFAULT
@@ -181,6 +181,8 @@ exp
    | exp '/' exp
    | exp '<' exp
    | exp '>' exp
+   | '+' exp
+   | '-' exp 
    | exp MENOR_IGUAL exp
    | exp MAYOR_IGUAL exp
    | exp IGUALDAD exp
@@ -343,6 +345,7 @@ modificador_opcional
     : { $$ = strdup(""); }
     | SIGNED      { $$ = strdup("signed"); }
     | UNSIGNED    { $$ = strdup("unsigned"); }
+    | CONST       { $$ = strdup("const"); }
     ;
 
 
@@ -424,6 +427,15 @@ parametro
        free($1);
        free($2);
    }
+   | tipo_basico {
+       ElementoEntrada* arr = malloc(2 * sizeof(ElementoEntrada));
+       arr[0].tipo = strdup($1);
+       arr[0].nombre = NULL;
+       arr[1].tipo = NULL;
+       arr[1].nombre = NULL;
+       $$ = (void*) arr;
+       free($1);
+   } 
    ;
 
 

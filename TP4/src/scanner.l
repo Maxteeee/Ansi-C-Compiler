@@ -105,6 +105,7 @@ octdigito [0-7]
 "signed"    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return SIGNED; }
 "unsigned"  {  append_to_buffer(yytext); yylloc.last_column += yyleng; return UNSIGNED; }
 "void"      {  append_to_buffer(yytext); yylloc.last_column += yyleng; return VOID; }
+"const"     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return CONST; }
 
 "case"      {  append_to_buffer(yytext); yylloc.last_column += yyleng; return CASE; }
 "default"   {  append_to_buffer(yytext); yylloc.last_column += yyleng; return DEFAULT; }
