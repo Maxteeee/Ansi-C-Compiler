@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include "../include/ts.h"
 #include "../include/categorias/funciones.h"
 

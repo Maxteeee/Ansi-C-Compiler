@@ -11,6 +11,7 @@
 #include "../include/categorias/funciones.h"
 #include "../include/categorias/no_reconocido.h"
 #include "../include/ts.h"
+#include "../include/errores_semanticos.h"
 
    /* Declaración de la funcion yylex del analizador léxico, necesaria para que la funcion yyparse del analizador sintáctico pueda invocarla cada vez que solicite un nuevo token */
 extern int yylex(void);
@@ -41,8 +42,8 @@ extern FILE* yyin;
 
 
    /* Para requirle a Bison que describa más detalladamente los mensajes de error al invocar a yyerror */
-%define parse.error verbose
-   /* Nota: esta directiva (escrita de esta manera) quedó obsoleta a partir de Bison v3.0, siendo reemplazada por la directiva: %define parse.error verbose */
+%error-verbose
+   /* Nota: esta directiva es para Bison 2.x. En Bison v3.0+, se reemplazó por: %define parse.error verbose */
 
 
    /* Para activar el seguimiento de las ubicaciones de los tokens (número de linea, número de columna) */
