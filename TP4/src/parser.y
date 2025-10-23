@@ -12,6 +12,7 @@
 #include "../include/categorias/no_reconocido.h"
 #include "../include/ts.h"
 #include "../include/errores_semanticos.h"
+#include "../include/validaciones_return.h"
 
    /* Declaración de la funcion yylex del analizador léxico, necesaria para que la funcion yyparse del analizador sintáctico pueda invocarla cada vez que solicite un nuevo token */
 extern int yylex(void);
@@ -26,8 +27,6 @@ void inicializar_sintaxis(void) {
    iniciar_lista(&lista_no_reconocidos);
    iniciar_lista(&TS);
 }
-
-
 
 extern FILE* yyin;
 %}
@@ -550,14 +549,19 @@ sentencia_break
 
 sentencia_return
    : RETURN ';' {
+        validar_return_sin_valor((Ubicacion){ @1.first_line, @1.first_column });
    }
    | RETURN exp ';' {
-}
+        validar_return_con_valor($2, 
+                                (Ubicacion){ @2.first_line, @2.first_column },
+                                (Ubicacion){ @1.first_line, @1.first_column });
+        free($2);
+   }
 
 /* ------------------ DEFINICIONES DE FUNCIONES ------------------ */
 
 definicion_funcion
-    : tipo_basico IDENTIFICADOR '(' parametros_opt ')' sentencia_compuesta {
+    : tipo_basico IDENTIFICADOR '(' parametros_opt ')' {
       ElementoEntrada* params = (ElementoEntrada*) $4;
       int cantidad = 0;
       if (params != NULL) {
@@ -569,6 +573,9 @@ definicion_funcion
          (Ubicacion){ @2.first_line, @2.first_column }
       );
       TS_insertar(us);
+      TS_establecer_funcion_actual($2);
+    } sentencia_compuesta {
+      TS_limpiar_funcion_actual();
       free($1);
       free($2);
     }
@@ -633,7 +640,7 @@ int main(int argc, char *argv[]) {
    liberar_memoria_lista(&lista_no_reconocidos);
    liberar_memoria_lista(&TS);
    TS_liberar_errores();
-
+   TS_limpiar_funcion_actual();
 
    return 0;
 }

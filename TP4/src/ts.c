@@ -4,6 +4,8 @@
 
 ListaUnidadSintactica TS;
 
+static char* funcion_actual_nombre = NULL;
+
 const ListaUnidadSintactica* obtener_lista_tabla_simbolos(void) {
     return &TS;
 }
@@ -110,4 +112,29 @@ int TS_tipos_compatibles_para_mult(const char* tipo1, const char* tipo2) {
         if (strcmp(tiposValidos[i], tipo2) == 0) valido2 = 1;
     }
     return valido1 && valido2;
+}
+
+void TS_establecer_funcion_actual(const char* nombre) {
+    if (funcion_actual_nombre) {
+        free(funcion_actual_nombre);
+    }
+    funcion_actual_nombre = strdup(nombre);
+}
+
+void TS_limpiar_funcion_actual(void) {
+    if (funcion_actual_nombre) {
+        free(funcion_actual_nombre);
+        funcion_actual_nombre = NULL;
+    }
+}
+
+const char* TS_obtener_funcion_actual(void) {
+    return funcion_actual_nombre;
+}
+
+UnidadSintactica* TS_obtener_info_funcion_actual(void) {
+    if (!funcion_actual_nombre) {
+        return NULL;
+    }
+    return TS_buscar(funcion_actual_nombre);
 }
