@@ -28,7 +28,7 @@ void TS_insertar(UnidadSintactica us) {
     }
 
     if (TS.longitud >= TS.capacidad) {
-        size_t nueva_capacidad = TS.capacidad == 0 ? 8 : TS.capacidad * 2;
+        size_t nueva_capacidad = TS.capacidad == 0 ? 8 : TS.capacidad + 1;
         UnidadSintactica* nuevos = realloc(TS.items, nueva_capacidad * sizeof(UnidadSintactica));
         if (!nuevos) return;
         TS.items = nuevos;
@@ -101,6 +101,33 @@ int TS_es_identificador(const char* valor) {
 char* TS_buscar_tipo(const char* nombre) {
     UnidadSintactica* elem = TS_buscar(nombre);
     return elem ? elem->tipoRetorno : NULL;
+}
+
+char* TS_obtener_tipo_completo(const char* nombre) {
+    UnidadSintactica* elem = TS_buscar(nombre);
+    if (!elem) return NULL;
+    
+    // Si es una función, construir tipo de puntero a función
+    if (elem->categoria == CAT_DEFINICION_EXTERNA) {
+        char* buffer = malloc(512);
+        char* params = malloc(256);
+        
+        if (elem->cantidadParametros == 0 || !elem->parametros ||
+            (elem->parametros[0].tipo && strcmp(elem->parametros[0].tipo, "void") == 0)) {
+            strcpy(params, "void");
+        } else {
+            for (uint32_t i = 0; i < elem->cantidadParametros; i++) {
+                if (i > 0) strcat(params, ", ");
+                strcat(params, elem->parametros[i].tipo);
+            }
+        }
+        
+        sprintf(buffer, "%s (*)(%s)", elem->tipoRetorno, params);
+        return buffer;
+    }
+    
+    // Para variables, devolver el tipo directamente
+    return elem->tipoRetorno;
 }
 
 int TS_tipos_compatibles_para_mult(const char* tipo1, const char* tipo2) {

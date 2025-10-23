@@ -42,23 +42,15 @@ void validar_return_con_valor(const char* tipo_expresion, Ubicacion ubicacion_ex
         return;
     }
     
-    char* tipoReal = NULL;
-    if (TS_es_identificador(tipo_expresion)) {
-        tipoReal = strdup(TS_buscar_tipo(tipo_expresion));
-    } else {
-        tipoReal = strdup(tipo_expresion);
-    }
+    const char* tipoReal = TS_es_identificador(tipo_expresion) 
+        ? TS_obtener_tipo_completo(tipo_expresion) 
+        : tipo_expresion;
     
-    const char* tipoEsperado = func->tipoRetorno;
-    
-    if (strcmp(tipoEsperado, "void") != 0 && !tipos_compatibles_return(tipoReal, tipoEsperado)) {
+    if (strcmp(func->tipoRetorno, "void") != 0 && !tipos_compatibles_return(tipoReal, func->tipoRetorno)) {
         char* msg = malloc(256);
         sprintf(msg, "Incompatibilidad de tipos al retornar el tipo '%s' pero se esperaba '%s'",
-                tipoReal, tipoEsperado);
+                tipoReal, func->tipoRetorno);
         agregar_error_semantico(ubicacion_expresion.linea, ubicacion_expresion.columna, msg, NULL);
-        free(msg);
     }
-    
-    free(tipoReal);
 }
 

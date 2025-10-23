@@ -96,6 +96,7 @@ octdigito [0-7]
     return TOKEN_CONST;
 }
 
+"const"     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return TOKEN_CONST_KW; }
 "char"      {  append_to_buffer(yytext); yylloc.last_column += yyleng; return CHAR; }
 "double"    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return DOUBLE; }
 "float"     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return FLOAT; }

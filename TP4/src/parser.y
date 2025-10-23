@@ -75,7 +75,7 @@ extern FILE* yyin;
 %token MAYOR_IGUAL IGUALDAD NO_IGUALDAD OR AND
 %token ASIGNACION_SUMA ASIGNACION_RESTA ASIGNACION_MULT ASIGNACION_DIV
 
-%token TOKEN_CONST LITERAL_CADENA
+%token TOKEN_CONST LITERAL_CADENA TOKEN_CONST_KW
 
 
 %token <str> IDENTIFICADOR
@@ -144,6 +144,8 @@ exp
    | exp DEC
    | INCR exp
    | DEC exp
+   | '+' exp %prec INCR { $$ = $2; }
+   | '-' exp %prec INCR { $$ = $2; }
    | exp '+' exp
    | exp '-' exp
    | exp '*' exp 
@@ -343,6 +345,7 @@ modificador_opcional
     : { $$ = strdup(""); }
     | SIGNED      { $$ = strdup("signed"); }
     | UNSIGNED    { $$ = strdup("unsigned"); }
+    | TOKEN_CONST_KW { $$ = strdup("const"); }
     ;
 
 
@@ -424,6 +427,15 @@ parametro
        free($1);
        free($2);
    }
+   | tipo_basico {
+       ElementoEntrada* arr = malloc(2 * sizeof(ElementoEntrada));
+       arr[0].tipo = strdup($1);
+       arr[0].nombre = strdup("");
+       arr[1].tipo = NULL;
+       arr[1].nombre = NULL;
+       $$ = (void*) arr;
+       free($1);
+   }
    ;
 
 
@@ -464,6 +476,14 @@ sentencia
 
 sentencia_expr 
    : exp ';' 
+   | exp '\n' {
+      /* Error recovery: missing semicolon */
+      UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS,
+          buffer_error ? strdup(buffer_error) : strdup(""),
+          (Ubicacion){ @1.first_line, @1.first_column });
+      agregar_elemento_lista(&lista_no_reconocidos, us);
+      yyerrok;
+   }
    ;
 
 sentencia_compuesta 

@@ -53,6 +53,7 @@ const ListaUnidadSintactica* obtener_lista_tabla_simbolos(void);
 
 int TS_es_identificador(const char* valor);
 char* TS_buscar_tipo(const char* nombre);
+char* TS_obtener_tipo_completo(const char* nombre);
 int TS_tipos_compatibles_para_mult(const char* tipo1, const char* tipo2);
 
 // Gestión de scope/contexto de función actual
