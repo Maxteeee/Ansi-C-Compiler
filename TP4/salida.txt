@@ -1,10 +1,3 @@
-7:20: Error semántico: 'imprimir' ya fue declarado.
-8:34: Error semántico: 'imprimir' ya fue declarado.
-11:24: Error semántico: 'incremento' ya fue declarado.
-15:70: Error semántico: 'c' ya fue declarado.
-16:76: Error semántico: 'a' ya fue declarado.
-48:5: Error semántico: 'incremento' ya fue declarado.
-70:8: Error semántico: 'potencia' ya fue declarado.
 * Listado de variables declaradas (tipo de dato y numero de linea):
 compartida : int, linea 8
 a : unsigned int, linea 15
@@ -20,40 +13,31 @@ acumulador : float, linea 71
 imprimir: definicion, input: void, retorna: void, linea 1
 potencia: declaracion, input: float base, retorna: float, linea 9
 incremento: declaracion, input: int y, retorna: int, linea 10
+main: definicion, input: void, retorna: int, linea 14
 
 * Listado de errores semanticos:
 2:5: Funcion 'printf' sin declarar
-15:66: Operandos invalidos del operador binario * (tienen 'c' y 'char*')
+15:66: Operandos invalidos del operador binario * (tienen 'unsigned int' y 'char*')
 16:21: Insuficientes argumentos para la funcion 'potencia'
 Nota: declarado aqui: 9:42
 16:48: Operandos invalidos del operador binario * (tienen 'error' y 'int')
 21:17: Insuficientes argumentos para la funcion 'incremento'
 Nota: declarado aqui: 10:22
+38:5: Insuficientes argumentos para la funcion 'incremento'
+Nota: declarado aqui: 10:22
+39:32: Operandos invalidos del operador binario * (tienen 'int' y 'void')
+39:5: Demasiados argumentos para la funcion 'potencia'
+Nota: declarado aqui: 9:42
+40:5: Demasiados argumentos para la funcion 'potencia'
+Nota: declarado aqui: 9:42
+41:5: Insuficientes argumentos para la funcion 'potencia'
+Nota: declarado aqui: 9:42
+42:5: Insuficientes argumentos para la funcion 'potencia'
+Nota: declarado aqui: 9:42
+43:9: No se ignora el valor de retorno void como deberia ser
 
 * Listado de errores sintacticos
-"": linea 14
-"            break;": linea 30
-"": linea 31
-"            1 = 1;": linea 32
-"            e  = 0;": linea 33
-"            return imprimir;": linea 34
-"": linea 35
-"    incremento();": linea 38
-"    potencia(a * 1.0, a * c, 3 * imprimir);": linea 39
-"    potencia(c * 3, e * 1.0);": linea 40
-"    potencia(3.0 * f, e * f);": linea 41
-"    potencia("++", incremento);": linea 42
-"    a = imprimir();": linea 43
-"    return "Terminado";": linea 44
-"": linea 45
-"": linea 53
-"": linea 61
-"            return ++x;": linea 62
-"": linea 63
-"            x += 2;": linea 64
-"": linea 65
-"    return x;": linea 66
-"": linea 67
+"c=a": linea 30
 
 * Listado de errores lexicos:
 @double: linea 33, columna 15
