@@ -28,9 +28,6 @@ void reset_buffer(void);
 
 char* tipo_declaracion_actual = NULL;
 
-int error_line_start = 0;
-int error_col_start = 0;
-
 extern FILE* yyin;
 %}
 /* Fin de la sección de prólogo (declaraciones y definiciones de C y directivas del preprocesador) */
@@ -490,26 +487,19 @@ elemento_bloque
    | declaracion 
    | '\n' { reset_buffer(); }
    | error ';' {
-       // Usar la ubicación donde empezó el error
-       UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS,
-           strdup(buffer_error),
-           (Ubicacion){ error_line_start > 0 ? error_line_start : @1.first_line, 
-                        error_col_start > 0 ? error_col_start : @1.first_column });
+      UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS,
+        strdup(buffer_error),
+        (Ubicacion){ @1.last_line, @1.first_column }); 
        agregar_elemento_lista(&lista_no_reconocidos, us);
        reset_buffer();
-       error_line_start = 0;
-       error_col_start = 0;
        yyerrok;
    }
    | error '\n' {
        UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS,
-           strdup(buffer_error),
-           (Ubicacion){ error_line_start > 0 ? error_line_start : @1.first_line,
-                        error_col_start > 0 ? error_col_start : @1.first_column });
+       strdup(buffer_error),
+        (Ubicacion){ @1.last_line, @1.first_column }); 
        agregar_elemento_lista(&lista_no_reconocidos, us);
        reset_buffer();
-       error_line_start = 0;
-       error_col_start = 0;
        yyerrok;
    }
    ;
@@ -668,10 +658,6 @@ int main(int argc, char *argv[]) {
 void yyerror(const char* literalCadena) {
    fprintf(stderr, "Bison: %d:%d: %s\n", yylloc.first_line, yylloc.first_column, literalCadena);
 
-   if (error_line_start == 0) {
-        error_line_start = yylloc.first_line;
-        error_col_start = yylloc.first_column;
-   }
 }
 
 
