@@ -21,8 +21,7 @@ main: definicion, input: void, retorna: int, linea 12
 13:66: Operandos invalidos del operador binario * (tienen 'unsigned int' y 'char*')
 14:21: Insuficientes argumentos para la funcion 'potencia'
 Nota: declarado aqui: 8:42
-14:21: Incompatibilidad de tipos al inicializar el tipo 'unsigned int' usando el tipo 'float'
-14:68: Incompatibilidad de tipos al inicializar el tipo 'const float' usando el tipo 'void'
+14:68: Incompatibilidad de tipos al inicializar el tipo 'float' usando el tipo 'void (*)(void)'
 19:17: Insuficientes argumentos para la funcion 'incremento'
 Nota: declarado aqui: 9:22
 29:13: Se requiere un valor-L modificable como operando izquierdo de la asignacion

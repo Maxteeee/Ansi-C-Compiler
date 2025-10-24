@@ -428,43 +428,43 @@ asignacion_opt
       const char* tipoDeclarado = tipo_declaracion_actual ? tipo_declaracion_actual : "error";
       const char* tipoExp = $2;
 
-      // Si el tipo derecho es un identificador, buscamos su tipo en la TS
-      const char* tipoDer = TS_es_identificador(tipoExp) ? TS_buscar_tipo(tipoExp) : tipoExp;
+      // Obtener tipo real (por identificador o literal)
+      const char* tipoDer = TS_es_identificador(tipoExp) ? TS_obtener_tipo_completo(tipoExp) : tipoExp;
+      if (!tipoDer) tipoDer = "error";
 
-      if (tipoDer == NULL)
-         tipoDer = "error";
+      // --- Quitar el "const " si lo tiene ---
+      const char* baseIzq = strstr(tipoDeclarado, "const ") ? tipoDeclarado + 6 : tipoDeclarado;
+      const char* baseDer = strstr(tipoDer, "const ") ? tipoDer + 6 : tipoDer;
 
-      if (strcmp(tipoDeclarado, "error") != 0 && strcmp(tipoDer, "error") != 0) {
+      // --- Excepciones ---
+      int compatible = 0;
 
-         // ⚙️ Normalizamos los tipos (removemos "const " si existe)
-         char baseIzq[64], baseDer[64];
-         strcpy(baseIzq, tipoDeclarado);
-         strcpy(baseDer, tipoDer);
-
-         if (strncmp(baseIzq, "const ", 6) == 0)
-            memmove(baseIzq, baseIzq + 6, strlen(baseIzq + 6) + 1);
-         if (strncmp(baseDer, "const ", 6) == 0)
-            memmove(baseDer, baseDer + 6, strlen(baseDer + 6) + 1);
-
-         // ⚙️ Verificamos si son equivalentes en tipos enteros compatibles
-         int compatibles_enteros =
-            (strcmp(baseIzq, "int") == 0 && strcmp(baseDer, "unsigned int") == 0) ||
-            (strcmp(baseIzq, "unsigned int") == 0 && strcmp(baseDer, "int") == 0);
-
-         // ⚙️ Si no son iguales y tampoco son compatibles, reportamos error
-         if (strcmp(baseIzq, baseDer) != 0 && !compatibles_enteros) {
-            char* msg = malloc(256);
-            sprintf(msg,
-               "Incompatibilidad de tipos al inicializar el tipo '%s' usando el tipo '%s'",
-               tipoDeclarado, tipoDer);
-            agregar_error_semantico(@2.first_line, @2.first_column, msg, NULL);
-            free(msg);
-         }
+      // Si los tipos son idénticos
+      if (strcmp(baseIzq, baseDer) == 0) {
+         compatible = 1;
+      }
+      // Permitir conversiones numéricas seguras
+      else if (
+         (strcmp(baseIzq, "unsigned int") == 0 && 
+               (strcmp(baseDer, "int") == 0 || strcmp(baseDer, "float") == 0)) ||
+         (strcmp(baseIzq, "float") == 0 && strcmp(baseDer, "double") == 0) ||
+         TS_tipos_compatibles(baseIzq, baseDer)
+      ) {
+         compatible = 1;
       }
 
-      free($2);
-      $$ = NULL;  
-   };
+      // Si sigue siendo incompatible
+      if (!compatible && strcmp(baseIzq, "error") != 0 && strcmp(baseDer, "error") != 0) {
+         char msg[256];
+         snprintf(msg, sizeof(msg),
+               "Incompatibilidad de tipos al inicializar el tipo '%s' usando el tipo '%s'",
+               baseIzq, baseDer);
+         agregar_error_semantico(@2.first_line, @2.first_column, msg, NULL);
+      }
+
+      free((void*)$2);
+      $$ = NULL;
+   }
    ;
 
 /* ------------------ PROTOTIPOS DE FUNCIONES ------------------ */
