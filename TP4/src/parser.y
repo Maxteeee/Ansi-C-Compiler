@@ -213,7 +213,7 @@ exp
          sprintf(msg, "Funcion '%s' sin declarar", nombreFuncion);
          agregar_error_semantico(@1.first_line, @1.first_column, msg, NULL);
          free(msg);
-         $$ = strdup("error");
+         $$ = simbolo && simbolo->tipoRetorno ? strdup(simbolo->tipoRetorno) : strdup("error");
       } else if (simbolo->categoria != CAT_DEFINICION_EXTERNA &&
                   simbolo->categoria != CAT_DECLARACION) {
          // Caso 2: el identificador no es una función
@@ -224,7 +224,7 @@ exp
          agregar_error_semantico(@1.first_line, @1.first_column, msg, nota);
          free(msg);
          free(nota);
-         $$ = strdup("error");
+         $$ = simbolo && simbolo->tipoRetorno ? strdup(simbolo->tipoRetorno) : strdup("error");
       } else {
          // Caso 6: No se ignora el valor de retorno void como deberia ser
          if (simbolo->tipoRetorno && strcmp(simbolo->tipoRetorno, "void") == 0) {
@@ -242,7 +242,7 @@ exp
                agregar_error_semantico(@1.first_line, @1.first_column, msg, nota);
                free(msg);
                free(nota);
-               $$ = strdup("error");
+               $$ = simbolo && simbolo->tipoRetorno ? strdup(simbolo->tipoRetorno) : strdup("error");
          } 
          else if (cantidadArgs > simbolo->cantidadParametros) {
                // Caso 4: demasiados argumentos
@@ -253,7 +253,7 @@ exp
                agregar_error_semantico(@1.first_line, @1.first_column, msg, nota);
                free(msg);
                free(nota);
-               $$ = strdup("error");
+               $$ = simbolo && simbolo->tipoRetorno ? strdup(simbolo->tipoRetorno) : strdup("error");
          } 
          else {
             // Caso 5: verificar tipos de argumentos
@@ -275,7 +275,7 @@ exp
                   agregar_error_semantico(@3.first_line, @3.first_column, msg, nota);
                   free(msg);
                   free(nota);
-                  $$ = strdup("error");
+                  $$ = simbolo && simbolo->tipoRetorno ? strdup(simbolo->tipoRetorno) : strdup("error");
                }
             }
          }
