@@ -42,10 +42,11 @@ void TS_imprimir_variables(FILE *out) {
     for (size_t i = 0; i < TS.longitud; i++) {
         UnidadSintactica *us = &TS.items[i];
         if (us->categoria == CAT_DECLARACION) {
-            fprintf(out, "%s : %s, linea %u\n",
+            fprintf(out, "%s: %s, linea %u, columna %u\n",
                     us->lexema ? us->lexema : "(sin nombre)",
                     us->tipoRetorno ? us->tipoRetorno : "(sin tipo)",
-                    us->ubicacion.linea);
+                    us->ubicacion.linea,
+                    us->ubicacion.columna);
             hay_variables = 1;
         }
     }

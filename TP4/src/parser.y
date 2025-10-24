@@ -197,26 +197,24 @@ exp
       UnidadSintactica* simbolo = TS_buscar(nombreIzq);
 
       if (!simbolo) {
-         // 1️⃣ No está declarado: no es un valor-L válido
          agregar_error_semantico(@1.first_line, @1.first_column,
             "Se requiere un valor-L modificable como operando izquierdo de la asignacion", NULL);
          $$ = strdup("error");
       } else {
-         // 2️⃣ Si es const → error
          if (simbolo->tipoRetorno && strstr(simbolo->tipoRetorno, "const")) {
-            char msg[256];
+            char* msg = malloc(256);
             sprintf(msg, "Asignacion de la variable de solo lectura '%s'", simbolo->lexema);
             agregar_error_semantico(@2.first_line, @2.first_column, msg, NULL);
+            free(msg);
          }
-
-         // 3️⃣ Verificar compatibilidad de tipos (solo si ambos tienen tipo válido)
          const char* tipoIzq = simbolo->tipoRetorno;
          if (tipoIzq && tipoDer && strcmp(tipoIzq, "error") != 0 &&
             strcmp(tipoDer, "error") != 0 && strcmp(tipoIzq, tipoDer) != 0) {
-            char msg[256];
+            char* msg = malloc(256);
             sprintf(msg, "Incompatibilidad de tipos en la asignacion: se esperaba '%s' pero se obtuvo '%s'",
                      tipoIzq, tipoDer);
             agregar_error_semantico(@2.first_line, @2.first_column, msg, NULL);
+            free(msg);
          }
 
          // El resultado de una asignación hereda el tipo de la izquierda
@@ -413,24 +411,7 @@ declarador
 
 asignacion_opt
    : { $$ = NULL; }
-   | '=' exp 
-   /* {
-      const char* tipoVar = tipo_declaracion_actual;
-      const char* tipoExp = $2;
-
-      if (tipoVar && tipoExp &&
-          strcmp(tipoVar, "error") != 0 && strcmp(tipoExp, "error") != 0 &&
-          strcmp(tipoVar, tipoExp) != 0) {
-         char* msg = malloc(256);
-         sprintf(msg, "Incompatibilidad de tipos al inicializar el tipo '%s' usando el tipo '%s'",
-                  tipoVar, tipoExp);
-         agregar_error_semantico(@2.first_line, @2.first_column, msg, NULL);
-         free(msg);
-      }
-
-      $$ = strdup(tipoExp ? tipoExp : "error");
-      free($2);
-   } */
+   | '=' exp
    ;
 
 /* ------------------ PROTOTIPOS DE FUNCIONES ------------------ */
