@@ -9,6 +9,17 @@ static struct {
 } ListaErrores = { NULL, 0, 0 };
 
 void agregar_error_semantico(unsigned int linea, unsigned int columna, const char* mensaje, const char* nota) {
+    // Evitar duplicados exactos
+    for (size_t i = 0; i < ListaErrores.longitud; i++) {
+        ErrorSemantico* existente = &ListaErrores.items[i];
+        if (existente->linea == linea &&
+            existente->columna == columna &&
+            strcmp(existente->mensaje, mensaje) == 0 &&
+            ((!existente->nota && !nota) || (existente->nota && nota && strcmp(existente->nota, nota) == 0))) {
+            return;
+        }
+    }
+
     if (ListaErrores.longitud >= ListaErrores.capacidad) {
         size_t nueva_capacidad = ListaErrores.capacidad == 0 ? 8 : ListaErrores.capacidad * 2;
         ErrorSemantico* nuevos = realloc(ListaErrores.items, nueva_capacidad * sizeof(ErrorSemantico));
