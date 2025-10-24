@@ -13,6 +13,7 @@
 #include "../include/ts.h"
 #include "../include/errores_semanticos.h"
 #include "../include/validaciones_return.h"
+#include "../include/semantica/validaciones_asignacion.h"
 
    /* Declaración de la funcion yylex del analizador léxico, necesaria para que la funcion yyparse del analizador sintáctico pueda invocarla cada vez que solicite un nuevo token */
 extern int yylex(void);
@@ -150,37 +151,37 @@ exp
    | exp '+' exp { $$ = $1; free($3); }
    | exp '-' exp { $$ = $1; free($3); }
    | exp '*' exp 
-       {
-    
-        const char* rawIzq = $1;
-        const char* rawDer = $3;
+   {
+   
+      const char* rawIzq = $1;
+      const char* rawDer = $3;
 
-      
-        char* tipoIzq = strdup(TS_es_identificador(rawIzq) ? TS_buscar_tipo(rawIzq) : rawIzq);
-        char* tipoDer = strdup(TS_es_identificador(rawDer) ? TS_buscar_tipo(rawDer) : rawDer);
+   
+      char* tipoIzq = strdup(TS_es_identificador(rawIzq) ? TS_buscar_tipo(rawIzq) : rawIzq);
+      char* tipoDer = strdup(TS_es_identificador(rawDer) ? TS_buscar_tipo(rawDer) : rawDer);
 
-        char* tipoResultado = NULL;
+      char* tipoResultado = NULL;
 
-     
-         if (!TS_tipos_compatibles_para_mult(tipoIzq, tipoDer)) {
-         char* msg = malloc(256);
-         sprintf(msg, "Operandos invalidos del operador binario * (tienen '%s' y '%s')", tipoIzq, tipoDer);
-         agregar_error_semantico(@2.first_line, @2.first_column, msg, NULL);
-         free(msg);
+   
+      if (!TS_tipos_compatibles_para_mult(tipoIzq, tipoDer)) {
+      char* msg = malloc(256);
+      sprintf(msg, "Operandos invalidos del operador binario * (tienen '%s' y '%s')", tipoIzq, tipoDer);
+      agregar_error_semantico(@2.first_line, @2.first_column, msg, NULL);
+      free(msg);
 
-         tipoResultado = strdup("error");
-      } else {
-         tipoResultado = strdup(tipoIzq);
-      }
+      tipoResultado = strdup("error");
+   } else {
+      tipoResultado = strdup(tipoIzq);
+   }
 
-        $$ = tipoResultado;
+      $$ = tipoResultado;
 
-  
-        free(tipoIzq);
-        free(tipoDer);
-        free($1);
-        free($3);
-    }
+
+      free(tipoIzq);
+      free(tipoDer);
+      free($1);
+      free($3);
+   }
    | exp '/' exp { $$ = $1; free($3); }
    | exp '<' exp { $$ = strdup("int"); free($1); free($3); }
    | exp '>' exp { $$ = strdup("int"); free($1); free($3); }
@@ -190,52 +191,10 @@ exp
    | exp NO_IGUALDAD exp { $$ = strdup("int"); free($1); free($3); }
    | exp AND exp { $$ = strdup("int"); free($1); free($3); }
    | exp OR exp { $$ = strdup("int"); free($1); free($3); }
-   | exp '=' exp  
-   {
-      const char* izq = $1;
-      const char* der = $3;
-
-      // Verificamos que el lado izquierdo sea un identificador válido (lvalue)
-      if (!TS_es_identificador(izq)) {
-         agregar_error_semantico(@1.first_line, @1.first_column,
-            "Se requiere un valor-L modificable como operando izquierdo de la asignacion", NULL);
-         $$ = strdup("error");
-      } else {
-         UnidadSintactica* simbolo = TS_buscar(izq);
-
-         if (!simbolo) {
-            agregar_error_semantico(@1.first_line, @1.first_column,
-               "Se requiere un valor-L modificable como operando izquierdo de la asignacion", NULL);
-            $$ = strdup("error");
-         } else {
-            // Verificar si es const
-            if (simbolo->tipoRetorno && strstr(simbolo->tipoRetorno, "const")) {
-               char* msg = malloc(128);
-               sprintf(msg, "Asignacion de la variable de solo lectura '%s'", simbolo->lexema);
-               agregar_error_semantico(@2.first_line, @2.first_column, msg, NULL);
-               free(msg);
-            }
-
-            /* // Verificar tipo de la expresión derecha
-            const char* tipoIzq = simbolo->tipoRetorno;
-            const char* tipoDer = TS_es_identificador(der) ? TS_buscar_tipo(der) : der;
-
-            if (tipoIzq && tipoDer && strcmp(tipoIzq, tipoDer) != 0 &&
-               strcmp(tipoDer, "error") != 0) {
-               char* msg = malloc(256);
-               sprintf(msg, "Incompatibilidad de tipos al inicializar el tipo '%s' usando el tipo '%s'",
-                        tipoIzq, tipoDer);
-               agregar_error_semantico(@2.first_line, @2.first_column, msg, NULL);
-               free(msg);
-            } */
-
-            //  = strdup(tipoIzq ? tipoIzq : "error");
-            $$ = simbolo->tipoRetorno ? strdup(simbolo->tipoRetorno) : strdup("error");
-         }
-      }
-
-      free((void*)izq);
-      free((void*)der);
+   | exp '=' exp  {
+      $$ = validar_asignacion_lvalue($1, $3, @1.first_line, @1.first_column);
+      free((void*)$1);
+      free((void*)$3);
    }
    | exp ASIGNACION_SUMA exp { $$ = $1; free($3); }
    | exp ASIGNACION_RESTA exp { $$ = $1; free($3); }
@@ -425,45 +384,9 @@ declarador
 asignacion_opt
    : { $$ = NULL; }
    | '=' exp {
-      const char* tipoDeclarado = tipo_declaracion_actual ? tipo_declaracion_actual : "error";
-      const char* tipoExp = $2;
-
-      // Obtener tipo real (por identificador o literal)
-      const char* tipoDer = TS_es_identificador(tipoExp) ? TS_obtener_tipo_completo(tipoExp) : tipoExp;
-      if (!tipoDer) tipoDer = "error";
-
-      // --- Quitar el "const " si lo tiene ---
-      const char* baseIzq = strstr(tipoDeclarado, "const ") ? tipoDeclarado + 6 : tipoDeclarado;
-      const char* baseDer = strstr(tipoDer, "const ") ? tipoDer + 6 : tipoDer;
-
-      // --- Excepciones ---
-      int compatible = 0;
-
-      // Si los tipos son idénticos
-      if (strcmp(baseIzq, baseDer) == 0) {
-         compatible = 1;
-      }
-      // Permitir conversiones numéricas seguras
-      else if (
-         (strcmp(baseIzq, "unsigned int") == 0 && 
-               (strcmp(baseDer, "int") == 0 || strcmp(baseDer, "float") == 0)) ||
-         (strcmp(baseIzq, "float") == 0 && strcmp(baseDer, "double") == 0) ||
-         TS_tipos_compatibles(baseIzq, baseDer)
-      ) {
-         compatible = 1;
-      }
-
-      // Si sigue siendo incompatible
-      if (!compatible && strcmp(baseIzq, "error") != 0 && strcmp(baseDer, "error") != 0) {
-         char msg[256];
-         snprintf(msg, sizeof(msg),
-               "Incompatibilidad de tipos al inicializar el tipo '%s' usando el tipo '%s'",
-               baseIzq, baseDer);
-         agregar_error_semantico(@2.first_line, @2.first_column, msg, NULL);
-      }
-
-      free((void*)$2);
-      $$ = NULL;
+    validar_asignacion_inicializacion(tipo_declaracion_actual ? tipo_declaracion_actual : "error", $2, @2.first_line, @2.first_column);
+    free((void*)$2);
+    $$ = NULL;
    }
    ;
 

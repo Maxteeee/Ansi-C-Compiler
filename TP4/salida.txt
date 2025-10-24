@@ -25,7 +25,7 @@ Nota: declarado aqui: 8:42
 19:17: Insuficientes argumentos para la funcion 'incremento'
 Nota: declarado aqui: 9:22
 29:13: Se requiere un valor-L modificable como operando izquierdo de la asignacion
-30:23: Asignacion de la variable de solo lectura 'e'
+30:13: Asignacion de la variable de solo lectura 'e'
 31:20: Incompatibilidad de tipos al retornar el tipo 'void (*)(void)' pero se esperaba 'int'
 34:5: Insuficientes argumentos para la funcion 'incremento'
 Nota: declarado aqui: 9:22
