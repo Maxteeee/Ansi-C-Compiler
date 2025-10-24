@@ -11,42 +11,42 @@ acumulador : float, linea 64
 
 * Listado de funciones declaradas y definidas:
 imprimir: definicion, input: void, retorna: void, linea 1
-potencia: declaracion, input: float base, retorna: float, linea 8
-incremento: declaracion, input: int y, retorna: int, linea 9
-main: definicion, input: void, retorna: int, linea 12
+potencia: declaracion, input: float base, retorna: float, linea 9
+incremento: declaracion, input: int y, retorna: int, linea 10
 
 * Listado de errores semanticos:
 2:5: Funcion 'printf' sin declarar
-13:66: Operandos invalidos del operador binario * (tienen 'unsigned int' y 'char*')
-14:21: Insuficientes argumentos para la funcion 'potencia'
-Nota: declarado aqui: 8:42
-14:48: Operandos invalidos del operador binario * (tienen 'error' y 'int')
-19:17: Insuficientes argumentos para la funcion 'incremento'
-Nota: declarado aqui: 9:22
-26:15: Incompatibilidad de tipos en la asignacion: se esperaba 'unsigned int' pero se obtuvo 'a'
-29:13: Se requiere un valor-L modificable como operando izquierdo de la asignacion
-30:23: Asignacion de la variable de solo lectura 'e'
-30:23: Incompatibilidad de tipos en la asignacion: se esperaba 'const float' pero se obtuvo 'int'
-34:5: Insuficientes argumentos para la funcion 'incremento'
-Nota: declarado aqui: 9:22
-35:32: Operandos invalidos del operador binario * (tienen 'int' y 'void')
-35:5: Demasiados argumentos para la funcion 'potencia'
-Nota: declarado aqui: 8:42
-36:5: Demasiados argumentos para la funcion 'potencia'
-Nota: declarado aqui: 8:42
-37:5: Insuficientes argumentos para la funcion 'potencia'
-Nota: declarado aqui: 8:42
-38:5: Insuficientes argumentos para la funcion 'potencia'
-Nota: declarado aqui: 8:42
-39:9: No se ignora el valor de retorno void como deberia ser
+15:66: Operandos invalidos del operador binario * (tienen 'c' y 'char*')
+16:21: Insuficientes argumentos para la funcion 'potencia'
+Nota: declarado aqui: 9:42
+16:48: Operandos invalidos del operador binario * (tienen 'error' y 'int')
+21:17: Insuficientes argumentos para la funcion 'incremento'
+Nota: declarado aqui: 10:22
 
 * Listado de errores sintacticos
-"c=a": linea 27
-"if(x>5)": linea 55
-"if(x==6||x>=10)": linea 56
-"else{": linea 57
-"": linea 60
-"}": linea 61
+"": linea 14
+"            break;": linea 30
+"": linea 31
+"            1 = 1;": linea 32
+"            e  = 0;": linea 33
+"            return imprimir;": linea 34
+"": linea 35
+"    incremento();": linea 38
+"    potencia(a * 1.0, a * c, 3 * imprimir);": linea 39
+"    potencia(c * 3, e * 1.0);": linea 40
+"    potencia(3.0 * f, e * f);": linea 41
+"    potencia("++", incremento);": linea 42
+"    a = imprimir();": linea 43
+"    return "Terminado";": linea 44
+"": linea 45
+"": linea 53
+"": linea 61
+"            return ++x;": linea 62
+"": linea 63
+"            x += 2;": linea 64
+"": linea 65
+"    return x;": linea 66
+"": linea 67
 
 * Listado de errores lexicos:
 @double: linea 30, columna 15

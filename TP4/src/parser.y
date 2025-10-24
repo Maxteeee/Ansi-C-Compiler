@@ -558,11 +558,18 @@ elemento_bloque
    ;
 
 sentencia_if
-   : IF '(' exp ')' sentencia {
-   }
-   | IF '(' exp ')' sentencia ELSE sentencia {
-   }
+   :  IF '(' exp ')' salto_linea_opt sentencia salto_linea_opt else_opt
    ;
+
+else_opt
+   : 
+   | ELSE sentencia 
+   ;
+
+salto_linea_opt
+    : 
+    | salto_linea_opt '\n' { reset_buffer(); }
+    ;
 
 sentencia_switch
    : SWITCH '(' exp ')' sentencia {
