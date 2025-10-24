@@ -172,17 +172,17 @@ octdigito [0-7]
 "{" {  append_to_buffer(yytext); yylloc.last_column += yyleng; return '{'; }
 "}" {  append_to_buffer(yytext); yylloc.last_column += yyleng; return '}'; }
 
-";"     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return ';'; }
+";"     {  append_to_buffer(yytext); yylloc.last_column += yyleng; reset_buffer();  return ';'; }
 
-":"     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return ':'; }
+":"     {  append_to_buffer(yytext); yylloc.last_column += yyleng; reset_buffer(); return ':'; }
 
-[ \t]+ {  append_to_buffer(yytext); yylloc.first_column = yylloc.last_column += yyleng; }
+[ \t]+ {  yylloc.first_column = yylloc.last_column += yyleng; }
 
 \n {
-        append_to_buffer(yytext);
+       
         yylloc.first_line = yylloc.last_line += yyleng;
         yylloc.first_column = yylloc.last_column = INICIO_CONTEO_COLUMNA;
-        reset_buffer();
+    
         return '\n';
     }
 

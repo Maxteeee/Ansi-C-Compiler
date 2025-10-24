@@ -492,17 +492,40 @@ lista_sentencias
    ;
 
 elemento_bloque
-   : sentencia
-   | declaracion
-   | '\n'
+   : sentencia 
+   | declaracion 
+   | '\n' { reset_buffer(); }
+   | error ';' {
+      UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS,
+        strdup(buffer_error),
+        (Ubicacion){ @1.last_line, @1.first_column }); 
+       agregar_elemento_lista(&lista_no_reconocidos, us);
+       reset_buffer();
+       yyerrok;
+   }
+   | error '\n' {
+       UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS,
+       strdup(buffer_error),
+        (Ubicacion){ @1.last_line, @1.first_column }); 
+       agregar_elemento_lista(&lista_no_reconocidos, us);
+       reset_buffer();
+       yyerrok;
+   }
    ;
 
 sentencia_if
-   : IF '(' exp ')' sentencia {
-   }
-   | IF '(' exp ')' sentencia ELSE sentencia {
-   }
+   :  IF '(' exp ')' salto_linea_opt sentencia salto_linea_opt else_opt
    ;
+
+else_opt
+   : 
+   | ELSE sentencia 
+   ;
+
+salto_linea_opt
+    : 
+    | salto_linea_opt '\n' { reset_buffer(); }
+    ;
 
 sentencia_switch
    : SWITCH '(' exp ')' sentencia {
@@ -658,6 +681,7 @@ int main(int argc, char *argv[]) {
 
 void yyerror(const char* literalCadena) {
    fprintf(stderr, "Bison: %d:%d: %s\n", yylloc.first_line, yylloc.first_column, literalCadena);
+
 }
 
 

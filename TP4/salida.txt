@@ -11,6 +11,7 @@ acumulador : float, linea 63
 
 * Listado de funciones declaradas y definidas:
 imprimir: definicion, input: void, retorna: void, linea 1
+<<<<<<< HEAD
 potencia: declaracion, input: float base, unsigned long , retorna: float, linea 8
 incremento: declaracion, input: int y, retorna: int, linea 9
 main: definicion, input: void, retorna: int, linea 12
@@ -48,6 +49,35 @@ Nota: declarado aqui: 8:42
 "": linea 58
 "    return x;": linea 59
 "": linea 60
+=======
+potencia: declaracion, input: float base, retorna: float, linea 9
+incremento: declaracion, input: int y, retorna: int, linea 10
+main: definicion, input: void, retorna: int, linea 14
+
+* Listado de errores semanticos:
+2:5: Funcion 'printf' sin declarar
+15:66: Operandos invalidos del operador binario * (tienen 'unsigned int' y 'char*')
+16:21: Insuficientes argumentos para la funcion 'potencia'
+Nota: declarado aqui: 9:42
+16:48: Operandos invalidos del operador binario * (tienen 'error' y 'int')
+21:17: Insuficientes argumentos para la funcion 'incremento'
+Nota: declarado aqui: 10:22
+38:5: Insuficientes argumentos para la funcion 'incremento'
+Nota: declarado aqui: 10:22
+39:32: Operandos invalidos del operador binario * (tienen 'int' y 'void')
+39:5: Demasiados argumentos para la funcion 'potencia'
+Nota: declarado aqui: 9:42
+40:5: Demasiados argumentos para la funcion 'potencia'
+Nota: declarado aqui: 9:42
+41:5: Insuficientes argumentos para la funcion 'potencia'
+Nota: declarado aqui: 9:42
+42:5: Insuficientes argumentos para la funcion 'potencia'
+Nota: declarado aqui: 9:42
+43:9: No se ignora el valor de retorno void como deberia ser
+
+* Listado de errores sintacticos
+"c=a": linea 30
+>>>>>>> feature/implementacion-TS
 
 * Listado de errores lexicos:
 @double: linea 30, columna 15

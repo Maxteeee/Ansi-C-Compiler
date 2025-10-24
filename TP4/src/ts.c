@@ -18,8 +18,8 @@ UnidadSintactica* TS_buscar(const char* nombre) {
 void TS_insertar(UnidadSintactica us) {
     UnidadSintactica* existente = TS_buscar(us.lexema);
     if (existente) {
-        printf("%d:%d: Error semántico: '%s' ya fue declarado.\n",
-               us.ubicacion.linea, us.ubicacion.columna, us.lexema);
+       // printf("%d:%d: Error semántico: '%s' ya fue declarado.\n",
+            //    us.ubicacion.linea, us.ubicacion.columna, us.lexema);
         return; 
     }
 
