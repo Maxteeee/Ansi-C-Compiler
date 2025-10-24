@@ -17,7 +17,7 @@ main: definicion, input: void, retorna: int, linea 12
 
 * Listado de errores semanticos:
 2:5: Funcion 'printf' sin declarar
-13:66: Operandos invalidos del operador binario * (tienen 'c' y 'char*')
+13:66: Operandos invalidos del operador binario * (tienen 'unsigned int' y 'char*')
 14:21: Insuficientes argumentos para la funcion 'potencia'
 Nota: declarado aqui: 8:42
 14:48: Operandos invalidos del operador binario * (tienen 'error' y 'int')
@@ -26,24 +26,17 @@ Nota: declarado aqui: 9:22
 31:20: Incompatibilidad de tipos al retornar el tipo 'void (*)(void)' pero se esperaba 'int'
 34:5: Insuficientes argumentos para la funcion 'incremento'
 Nota: declarado aqui: 9:22
-35:16: Operandos invalidos del operador binario * (tienen 'unsigned int' y 'int')
-35:25: Operandos invalidos del operador binario * (tienen 'unsigned int' y 'unsigned int')
 35:32: Operandos invalidos del operador binario * (tienen 'int' y 'void')
-35:5: Insuficientes argumentos para la funcion 'potencia'
+35:5: Demasiados argumentos para la funcion 'potencia'
 Nota: declarado aqui: 8:42
-36:16: Operandos invalidos del operador binario * (tienen 'unsigned int' y 'int')
-36:23: Operandos invalidos del operador binario * (tienen 'const float' y 'int')
-36:5: Insuficientes argumentos para la funcion 'potencia'
+36:5: Demasiados argumentos para la funcion 'potencia'
 Nota: declarado aqui: 8:42
-37:18: Operandos invalidos del operador binario * (tienen 'int' y 'const float')
-37:25: Operandos invalidos del operador binario * (tienen 'const float' y 'const float')
 37:5: Insuficientes argumentos para la funcion 'potencia'
 Nota: declarado aqui: 8:42
 38:5: Insuficientes argumentos para la funcion 'potencia'
 Nota: declarado aqui: 8:42
 39:9: No se ignora el valor de retorno void como deberia ser
 40:12: Incompatibilidad de tipos al retornar el tipo 'char*' pero se esperaba 'int'
-44:12: Incompatibilidad de tipos al retornar el tipo 'int (*)(int)' pero se esperaba 'int'
 
 * Listado de errores sintacticos
 "": linea 26

@@ -49,17 +49,15 @@ void TS_imprimir_variables(FILE *out);
 void TS_imprimir_funciones(FILE *out);
 void TS_imprimir_errores_semanticos(FILE* out);
 
-const ListaUnidadSintactica* obtener_lista_tabla_simbolos(void);
-
 int TS_es_identificador(const char* valor);
 char* TS_buscar_tipo(const char* nombre);
 char* TS_obtener_tipo_completo(const char* nombre);
+int TS_tipos_compatibles(const char* tipo1, const char* tipo2);
 int TS_tipos_compatibles_para_mult(const char* tipo1, const char* tipo2);
 
 // Gestión de scope/contexto de función actual
 void TS_establecer_funcion_actual(const char* nombre);
 void TS_limpiar_funcion_actual(void);
-const char* TS_obtener_funcion_actual(void);
 UnidadSintactica* TS_obtener_info_funcion_actual(void);
 
 #endif

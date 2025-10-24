@@ -23,6 +23,8 @@ extern char* buffer_error;
 void agregar_al_buffer(const char* texto);
 void reset_buffer(void);
 
+static char* tipo_declaracion_actual = NULL;
+
 void inicializar_sintaxis(void) {
    iniciar_lista(&lista_no_reconocidos);
    iniciar_lista(&TS);
@@ -63,7 +65,7 @@ extern FILE* yyin;
 %token INCR DEC
 
 /* Tokens de tipos básicos */
-%token CHAR DOUBLE FLOAT INT LONG SHORT SIGNED UNSIGNED VOID
+%token CHAR DOUBLE FLOAT INT LONG SHORT SIGNED UNSIGNED VOID CONST
 
 /* Tokens de control de flujo */
 %token IF ELSE SWITCH CASE DEFAULT
@@ -75,12 +77,11 @@ extern FILE* yyin;
 %token MAYOR_IGUAL IGUALDAD NO_IGUALDAD OR AND
 %token ASIGNACION_SUMA ASIGNACION_RESTA ASIGNACION_MULT ASIGNACION_DIV
 
-%token TOKEN_CONST LITERAL_CADENA TOKEN_CONST_KW
+%token CONST_NUM LITERAL_CADENA
 
 
 %token <str> IDENTIFICADOR
 %type <str> tipo_basico modificador_opcional tipo_primario
-%type <ptr> lista_identificadores
 %type <ptr> asignacion_opt declarador
 %type <ptr> parametros_opt lista_parametros parametro
 %type <ptr> argument_list argument_list_opt
@@ -140,14 +141,14 @@ line
 /* ------------------ EXPRESIONES ------------------ */
 exp
    : primary_exp 
-   | exp INCR
-   | exp DEC
-   | INCR exp
-   | DEC exp
+   | exp INCR { $$ = $1; }
+   | exp DEC { $$ = $1; }
+   | INCR exp { $$ = $2; }
+   | DEC exp { $$ = $2; }
    | '+' exp %prec INCR { $$ = $2; }
    | '-' exp %prec INCR { $$ = $2; }
-   | exp '+' exp
-   | exp '-' exp
+   | exp '+' exp { $$ = $1; free($3); }
+   | exp '-' exp { $$ = $1; free($3); }
    | exp '*' exp 
        {
     
@@ -180,20 +181,20 @@ exp
         free($1);
         free($3);
     }
-   | exp '/' exp
-   | exp '<' exp
-   | exp '>' exp
-   | exp MENOR_IGUAL exp
-   | exp MAYOR_IGUAL exp
-   | exp IGUALDAD exp
-   | exp NO_IGUALDAD exp
-   | exp AND exp
-   | exp OR exp
-   | exp '=' exp
-   | exp ASIGNACION_SUMA exp
-   | exp ASIGNACION_RESTA exp
-   | exp ASIGNACION_MULT exp
-   | exp ASIGNACION_DIV exp
+   | exp '/' exp { $$ = $1; free($3); }
+   | exp '<' exp { $$ = strdup("int"); free($1); free($3); }
+   | exp '>' exp { $$ = strdup("int"); free($1); free($3); }
+   | exp MENOR_IGUAL exp { $$ = strdup("int"); free($1); free($3); }
+   | exp MAYOR_IGUAL exp { $$ = strdup("int"); free($1); free($3); }
+   | exp IGUALDAD exp { $$ = strdup("int"); free($1); free($3); }
+   | exp NO_IGUALDAD exp { $$ = strdup("int"); free($1); free($3); }
+   | exp AND exp { $$ = strdup("int"); free($1); free($3); }
+   | exp OR exp { $$ = strdup("int"); free($1); free($3); }
+   | exp '=' exp { $$ = $1; free($3); }
+   | exp ASIGNACION_SUMA exp { $$ = $1; free($3); }
+   | exp ASIGNACION_RESTA exp { $$ = $1; free($3); }
+   | exp ASIGNACION_MULT exp { $$ = $1; free($3); }
+   | exp ASIGNACION_DIV exp { $$ = $1; free($3); }
    | exp '(' argument_list_opt ')' {
       const char* nombreFuncion = $1;
       ElementoEntrada* args = (ElementoEntrada*)$3;
@@ -281,9 +282,6 @@ exp
       }
       free($1);
    }
-
-
-
    ;
 
 
@@ -300,7 +298,7 @@ argument_list
 
 
 primary_exp
-   : TOKEN_CONST        { $$ = strdup("int"); }
+   : CONST_NUM          { $$ = strdup("int"); }
    | IDENTIFICADOR      { $$ = strdup($1); free($1); }
    | LITERAL_CADENA     { $$ = strdup("char*"); }
    | '(' exp ')'        { $$ = $2; }     
@@ -308,20 +306,7 @@ primary_exp
 
 /* ------------------ DECLARACIONES DE VARIABLES ------------------ */
 declaracion
-  : tipo_basico lista_identificadores ';' {
-      char** listaVars = (char**)$2;
-      int cantidad = 0;
-      while (listaVars[cantidad] != NULL) cantidad++;
-
-      for (int i = 0; i < cantidad; i++) {
-          UnidadSintactica us = US_crear_declaracion_variable(
-              $1, listaVars[i],
-              (Ubicacion){ yylloc.first_line, yylloc.first_column }
-          );
-          TS_insertar(us);
-          free(listaVars[i]);
-      }
-      free(listaVars);
+  : tipo_basico primera_variable variables_adicionales ';' {
       free($1);
   }
   ;
@@ -345,7 +330,7 @@ modificador_opcional
     : { $$ = strdup(""); }
     | SIGNED      { $$ = strdup("signed"); }
     | UNSIGNED    { $$ = strdup("unsigned"); }
-    | TOKEN_CONST_KW { $$ = strdup("const"); }
+    | CONST       { $$ = strdup("const"); }
     ;
 
 
@@ -359,22 +344,28 @@ tipo_primario
     | VOID     { $$ = strdup("void"); }
     ;
 
-
-lista_identificadores
+primera_variable
   : declarador {
-      char** arr = malloc(2 * sizeof(char*));
-      arr[0] = (char*)$1;
-      arr[1] = NULL;
-      $$ = (void*) arr;
+      char* tipo = $<str>0; 
+      UnidadSintactica us = US_crear_declaracion_variable(
+          tipo, (char*)$1,
+          (Ubicacion){ @1.first_line, @1.first_column }
+      );
+      TS_insertar(us);
+      tipo_declaracion_actual = strdup(tipo);
+      free($1);
   }
-  | lista_identificadores ',' declarador {
-      char** arr = (char**)$1;
-      int count = 0;
-      while (arr[count] != NULL) count++;
-      arr = realloc(arr, (count + 2) * sizeof(char*));
-      arr[count] = (char*)$3;
-      arr[count + 1] = NULL;
-      $$ = (void*) arr;
+  ;
+
+variables_adicionales
+  : 
+  | variables_adicionales ',' declarador {
+      UnidadSintactica us = US_crear_declaracion_variable(
+          tipo_declaracion_actual, (char*)$3,
+          (Ubicacion){ @3.first_line, @3.first_column }
+      );
+      TS_insertar(us);
+      free($3);
   }
   ;
 
@@ -544,9 +535,9 @@ exp_opt
    ;
 
 sentencia_case
-   : CASE TOKEN_CONST ':' '\n' sentencia {
+   : CASE CONST_NUM ':' '\n' sentencia {
    }
-   | CASE TOKEN_CONST ':' sentencia {
+   | CASE CONST_NUM ':' sentencia {
    }
    ;
 

@@ -3,15 +3,6 @@
 #include <string.h>
 #include <stdio.h>
 
-int tipos_compatibles_return(const char* tipoReturn, const char* tipoEsperado) {
-    if (!tipoReturn || !tipoEsperado) return 0;
-    if (strcmp(tipoReturn, tipoEsperado) == 0) return 1;
-    if (strcmp(tipoReturn, "int") == 0 && strcmp(tipoEsperado, "long") == 0) return 1;
-    if (strcmp(tipoReturn, "float") == 0 && strcmp(tipoEsperado, "double") == 0) return 1;
-    if (strcmp(tipoReturn, "unsigned int") == 0 && strcmp(tipoEsperado, "int") == 0) return 1;
-    return 0;
-}
-
 void validar_return_sin_valor(Ubicacion ubicacion_return) {
     UnidadSintactica* func = TS_obtener_info_funcion_actual();
     
@@ -42,11 +33,30 @@ void validar_return_con_valor(const char* tipo_expresion, Ubicacion ubicacion_ex
         return;
     }
     
-    const char* tipoReal = TS_es_identificador(tipo_expresion) 
-        ? TS_obtener_tipo_completo(tipo_expresion) 
-        : tipo_expresion;
+    const char* tipoReal = NULL;
     
-    if (strcmp(func->tipoRetorno, "void") != 0 && !tipos_compatibles_return(tipoReal, func->tipoRetorno)) {
+    if (TS_es_identificador(tipo_expresion)) {
+        tipoReal = TS_obtener_tipo_completo(tipo_expresion);
+    }
+    
+    if (!tipoReal && func->parametros) {
+        for (uint32_t i = 0; i < func->cantidadParametros; i++) {
+            if (func->parametros[i].nombre && strcmp(func->parametros[i].nombre, tipo_expresion) == 0) {
+                tipoReal = func->parametros[i].tipo;
+                break;
+            }
+        }
+    }
+    
+    if (!tipoReal) {
+        tipoReal = tipo_expresion;
+    }
+    
+    int esIdentificadorNoEncontrado = (tipoReal == tipo_expresion) && 
+                                       strchr(tipo_expresion, '*') == NULL && 
+                                       strchr(tipo_expresion, '(') == NULL;
+    
+    if (!esIdentificadorNoEncontrado && strcmp(func->tipoRetorno, "void") != 0 && !TS_tipos_compatibles(tipoReal, func->tipoRetorno)) {
         char* msg = malloc(256);
         sprintf(msg, "Incompatibilidad de tipos al retornar el tipo '%s' pero se esperaba '%s'",
                 tipoReal, func->tipoRetorno);
