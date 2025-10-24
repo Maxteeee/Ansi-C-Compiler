@@ -3,6 +3,11 @@
 # Includes the main.mk makefile of the GNU Make framework. If couldn't be found, it shall fail
 $(if $(MKFWK_MAIN_MAKEFILE),$(eval include $(MKFWK_MAIN_MAKEFILE)),$(eval include mkframework/main.mk))
 
+# Deshabilitar advertencias de YACC (bison antiguo no soporta -Wall)
+override YACC_WARNINGS=
+# Remover -Wall de YFLAGS (bison 2.3 no soporta esta opción)
+override YFLAGS:=$(filter-out -Wall,$(YFLAGS))
+
 # Prevents GNU Make from even considering to remake this very same makefile, as that isn't necessary, thus optimizing startup time
 .PHONY: $(MKFWK_LAST_INCLUDING_DIR)GNUmakefile
 

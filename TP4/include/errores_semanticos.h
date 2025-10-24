@@ -12,6 +12,7 @@ typedef struct {
 
 void agregar_error_semantico(unsigned int linea, unsigned int columna, const char* mensaje, const char* nota);
 void TS_imprimir_errores_semanticos(FILE* out);
-void TS_liberar_errores();
+void TS_liberar_errores(void);
 
 #endif
+

@@ -11,22 +11,24 @@
 #include "../include/categorias/funciones.h"
 #include "../include/categorias/no_reconocido.h"
 #include "../include/ts.h"
+#include "../include/errores_semanticos.h"
+#include "../include/validaciones_return.h"
 
    /* Declaración de la funcion yylex del analizador léxico, necesaria para que la funcion yyparse del analizador sintáctico pueda invocarla cada vez que solicite un nuevo token */
 extern int yylex(void);
    /* Declaracion de la función yyerror para reportar errores, necesaria para que la función yyparse del analizador sintáctico pueda invocarla para reportar un error */
 void yyerror(const char*);
 
-void inicializar_sintaxis(void) {
-   iniciar_lista(&lista_no_reconocidos);
-   iniciar_lista(&TS);
-}
-
 extern char* buffer_error;
 void agregar_al_buffer(const char* texto);
 void reset_buffer(void);
 
-char* tipo_declaracion_actual = NULL;
+static char* tipo_declaracion_actual = NULL;
+
+void inicializar_sintaxis(void) {
+   iniciar_lista(&lista_no_reconocidos);
+   iniciar_lista(&TS);
+}
 
 extern FILE* yyin;
 %}
@@ -42,7 +44,7 @@ extern FILE* yyin;
 
    /* Para requirle a Bison que describa más detalladamente los mensajes de error al invocar a yyerror */
 %define parse.error verbose
-   /* Nota: esta directiva (escrita de esta manera) quedó obsoleta a partir de Bison v3.0, siendo reemplazada por la directiva: %define parse.error verbose */
+   /* Nota: esta directiva es para Bison 2.x. En Bison v3.0+, se reemplazó por: %define parse.error verbose */
 
 
    /* Para activar el seguimiento de las ubicaciones de los tokens (número de linea, número de columna) */
@@ -75,12 +77,11 @@ extern FILE* yyin;
 %token MAYOR_IGUAL IGUALDAD NO_IGUALDAD OR AND
 %token ASIGNACION_SUMA ASIGNACION_RESTA ASIGNACION_MULT ASIGNACION_DIV
 
-%token TOKEN_CONST LITERAL_CADENA
+%token CONST_NUM LITERAL_CADENA
 
 
 %token <str> IDENTIFICADOR
 %type <str> tipo_basico modificador_opcional tipo_primario
-%type <ptr> lista_identificadores
 %type <ptr> asignacion_opt declarador
 %type <ptr> parametros_opt lista_parametros parametro
 %type <ptr> argument_list argument_list_opt
@@ -140,12 +141,14 @@ line
 /* ------------------ EXPRESIONES ------------------ */
 exp
    : primary_exp 
-   | exp INCR
-   | exp DEC
-   | INCR exp
-   | DEC exp
-   | exp '+' exp
-   | exp '-' exp
+   | exp INCR { $$ = $1; }
+   | exp DEC { $$ = $1; }
+   | INCR exp { $$ = $2; }
+   | DEC exp { $$ = $2; }
+   | '+' exp %prec INCR { $$ = $2; }
+   | '-' exp %prec INCR { $$ = $2; }
+   | exp '+' exp { $$ = $1; free($3); }
+   | exp '-' exp { $$ = $1; free($3); }
    | exp '*' exp 
        {
     
@@ -178,56 +181,66 @@ exp
         free($1);
         free($3);
     }
-   | exp '/' exp
-   | exp '<' exp
-   | exp '>' exp
-   | '+' exp
-   | '-' exp
-   | exp MENOR_IGUAL exp
-   | exp MAYOR_IGUAL exp
-   | exp IGUALDAD exp
-   | exp NO_IGUALDAD exp
-   | exp AND exp
-   | exp OR exp
-   | exp '=' exp 
+   | exp '/' exp { $$ = $1; free($3); }
+   | exp '<' exp { $$ = strdup("int"); free($1); free($3); }
+   | exp '>' exp { $$ = strdup("int"); free($1); free($3); }
+   | exp MENOR_IGUAL exp { $$ = strdup("int"); free($1); free($3); }
+   | exp MAYOR_IGUAL exp { $$ = strdup("int"); free($1); free($3); }
+   | exp IGUALDAD exp { $$ = strdup("int"); free($1); free($3); }
+   | exp NO_IGUALDAD exp { $$ = strdup("int"); free($1); free($3); }
+   | exp AND exp { $$ = strdup("int"); free($1); free($3); }
+   | exp OR exp { $$ = strdup("int"); free($1); free($3); }
+   | exp '=' exp  
    {
-      const char* nombreIzq = $1;
-      const char* tipoDer = $3;
+      const char* izq = $1;
+      const char* der = $3;
 
-      UnidadSintactica* simbolo = TS_buscar(nombreIzq);
-
-      if (!simbolo) {
+      // Verificamos que el lado izquierdo sea un identificador válido (lvalue)
+      if (!TS_es_identificador(izq)) {
          agregar_error_semantico(@1.first_line, @1.first_column,
             "Se requiere un valor-L modificable como operando izquierdo de la asignacion", NULL);
          $$ = strdup("error");
       } else {
-         if (simbolo->tipoRetorno && strstr(simbolo->tipoRetorno, "const")) {
-            char* msg = malloc(256);
-            sprintf(msg, "Asignacion de la variable de solo lectura '%s'", simbolo->lexema);
-            agregar_error_semantico(@2.first_line, @2.first_column, msg, NULL);
-            free(msg);
-         }
-         const char* tipoIzq = simbolo->tipoRetorno;
-         if (tipoIzq && tipoDer && strcmp(tipoIzq, "error") != 0 &&
-            strcmp(tipoDer, "error") != 0 && strcmp(tipoIzq, tipoDer) != 0) {
-            char* msg = malloc(256);
-            sprintf(msg, "Incompatibilidad de tipos en la asignacion: se esperaba '%s' pero se obtuvo '%s'",
-                     tipoIzq, tipoDer);
-            agregar_error_semantico(@2.first_line, @2.first_column, msg, NULL);
-            free(msg);
-         }
+         UnidadSintactica* simbolo = TS_buscar(izq);
 
-         // El resultado de una asignación hereda el tipo de la izquierda
-         $$ = strdup(tipoIzq ? tipoIzq : "error");
+         if (!simbolo) {
+            agregar_error_semantico(@1.first_line, @1.first_column,
+               "Se requiere un valor-L modificable como operando izquierdo de la asignacion", NULL);
+            $$ = strdup("error");
+         } else {
+            // Verificar si es const
+            if (simbolo->tipoRetorno && strstr(simbolo->tipoRetorno, "const")) {
+               char* msg = malloc(128);
+               sprintf(msg, "Asignacion de la variable de solo lectura '%s'", simbolo->lexema);
+               agregar_error_semantico(@2.first_line, @2.first_column, msg, NULL);
+               free(msg);
+            }
+
+            /* // Verificar tipo de la expresión derecha
+            const char* tipoIzq = simbolo->tipoRetorno;
+            const char* tipoDer = TS_es_identificador(der) ? TS_buscar_tipo(der) : der;
+
+            if (tipoIzq && tipoDer && strcmp(tipoIzq, tipoDer) != 0 &&
+               strcmp(tipoDer, "error") != 0) {
+               char* msg = malloc(256);
+               sprintf(msg, "Incompatibilidad de tipos al inicializar el tipo '%s' usando el tipo '%s'",
+                        tipoIzq, tipoDer);
+               agregar_error_semantico(@2.first_line, @2.first_column, msg, NULL);
+               free(msg);
+            } */
+
+            //  = strdup(tipoIzq ? tipoIzq : "error");
+            $$ = simbolo->tipoRetorno ? strdup(simbolo->tipoRetorno) : strdup("error");
+         }
       }
 
-      free((void*)nombreIzq);
-      free((void*)tipoDer);
+      free((void*)izq);
+      free((void*)der);
    }
-   | exp ASIGNACION_SUMA exp
-   | exp ASIGNACION_RESTA exp
-   | exp ASIGNACION_MULT exp
-   | exp ASIGNACION_DIV exp
+   | exp ASIGNACION_SUMA exp { $$ = $1; free($3); }
+   | exp ASIGNACION_RESTA exp { $$ = $1; free($3); }
+   | exp ASIGNACION_MULT exp { $$ = $1; free($3); }
+   | exp ASIGNACION_DIV exp { $$ = $1; free($3); }
    | exp '(' argument_list_opt ')' {
       const char* nombreFuncion = $1;
       ElementoEntrada* args = (ElementoEntrada*)$3;
@@ -246,7 +259,7 @@ exp
          sprintf(msg, "Funcion '%s' sin declarar", nombreFuncion);
          agregar_error_semantico(@1.first_line, @1.first_column, msg, NULL);
          free(msg);
-         $$ = strdup("error");
+         $$ = simbolo && simbolo->tipoRetorno ? strdup(simbolo->tipoRetorno) : strdup("error");
       } else if (simbolo->categoria != CAT_DEFINICION_EXTERNA &&
                   simbolo->categoria != CAT_DECLARACION) {
          // Caso 2: el identificador no es una función
@@ -257,7 +270,7 @@ exp
          agregar_error_semantico(@1.first_line, @1.first_column, msg, nota);
          free(msg);
          free(nota);
-         $$ = strdup("error");
+         $$ = simbolo && simbolo->tipoRetorno ? strdup(simbolo->tipoRetorno) : strdup("error");
       } else {
          // Caso 6: No se ignora el valor de retorno void como deberia ser
          if (simbolo->tipoRetorno && strcmp(simbolo->tipoRetorno, "void") == 0) {
@@ -275,7 +288,7 @@ exp
                agregar_error_semantico(@1.first_line, @1.first_column, msg, nota);
                free(msg);
                free(nota);
-               $$ = strdup("error");
+               $$ = simbolo && simbolo->tipoRetorno ? strdup(simbolo->tipoRetorno) : strdup("error");
          } 
          else if (cantidadArgs > simbolo->cantidadParametros) {
                // Caso 4: demasiados argumentos
@@ -286,7 +299,7 @@ exp
                agregar_error_semantico(@1.first_line, @1.first_column, msg, nota);
                free(msg);
                free(nota);
-               $$ = strdup("error");
+               $$ = simbolo && simbolo->tipoRetorno ? strdup(simbolo->tipoRetorno) : strdup("error");
          } 
          else {
             // Caso 5: verificar tipos de argumentos
@@ -308,7 +321,7 @@ exp
                   agregar_error_semantico(@3.first_line, @3.first_column, msg, nota);
                   free(msg);
                   free(nota);
-                  $$ = strdup("error");
+                  $$ = simbolo && simbolo->tipoRetorno ? strdup(simbolo->tipoRetorno) : strdup("error");
                }
             }
          }
@@ -331,7 +344,7 @@ argument_list
 
 
 primary_exp
-   : TOKEN_CONST        { $$ = strdup("int"); }
+   : CONST_NUM { $$ = strdup("int");}
    | IDENTIFICADOR      { $$ = strdup($1); free($1); }
    | LITERAL_CADENA     { $$ = strdup("char*"); }
    | '(' exp ')'        { $$ = $2; }     
@@ -411,7 +424,47 @@ declarador
 
 asignacion_opt
    : { $$ = NULL; }
-   | '=' exp
+   | '=' exp {
+      const char* tipoDeclarado = tipo_declaracion_actual ? tipo_declaracion_actual : "error";
+      const char* tipoExp = $2;
+
+      // Si el tipo derecho es un identificador, buscamos su tipo en la TS
+      const char* tipoDer = TS_es_identificador(tipoExp) ? TS_buscar_tipo(tipoExp) : tipoExp;
+
+      if (tipoDer == NULL)
+         tipoDer = "error";
+
+      if (strcmp(tipoDeclarado, "error") != 0 && strcmp(tipoDer, "error") != 0) {
+
+         // ⚙️ Normalizamos los tipos (removemos "const " si existe)
+         char baseIzq[64], baseDer[64];
+         strcpy(baseIzq, tipoDeclarado);
+         strcpy(baseDer, tipoDer);
+
+         if (strncmp(baseIzq, "const ", 6) == 0)
+            memmove(baseIzq, baseIzq + 6, strlen(baseIzq + 6) + 1);
+         if (strncmp(baseDer, "const ", 6) == 0)
+            memmove(baseDer, baseDer + 6, strlen(baseDer + 6) + 1);
+
+         // ⚙️ Verificamos si son equivalentes en tipos enteros compatibles
+         int compatibles_enteros =
+            (strcmp(baseIzq, "int") == 0 && strcmp(baseDer, "unsigned int") == 0) ||
+            (strcmp(baseIzq, "unsigned int") == 0 && strcmp(baseDer, "int") == 0);
+
+         // ⚙️ Si no son iguales y tampoco son compatibles, reportamos error
+         if (strcmp(baseIzq, baseDer) != 0 && !compatibles_enteros) {
+            char* msg = malloc(256);
+            sprintf(msg,
+               "Incompatibilidad de tipos al inicializar el tipo '%s' usando el tipo '%s'",
+               tipoDeclarado, tipoDer);
+            agregar_error_semantico(@2.first_line, @2.first_column, msg, NULL);
+            free(msg);
+         }
+      }
+
+      free($2);
+      $$ = NULL;  
+   };
    ;
 
 /* ------------------ PROTOTIPOS DE FUNCIONES ------------------ */
@@ -454,12 +507,12 @@ parametro
    | tipo_basico {
        ElementoEntrada* arr = malloc(2 * sizeof(ElementoEntrada));
        arr[0].tipo = strdup($1);
-       arr[0].nombre = NULL;
+       arr[0].nombre = strdup("");
        arr[1].tipo = NULL;
        arr[1].nombre = NULL;
        $$ = (void*) arr;
        free($1);
-   } 
+   }
    ;
 
 
@@ -500,6 +553,14 @@ sentencia
 
 sentencia_expr 
    : exp ';' 
+   | exp '\n' {
+      /* Error recovery: missing semicolon */
+      UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS,
+          buffer_error ? strdup(buffer_error) : strdup(""),
+          (Ubicacion){ @1.first_line, @1.first_column });
+      agregar_elemento_lista(&lista_no_reconocidos, us);
+      yyerrok;
+   }
    ;
 
 sentencia_compuesta 
@@ -583,9 +644,9 @@ exp_opt
    ;
 
 sentencia_case
-   : CASE TOKEN_CONST ':' '\n' sentencia {
+   : CASE CONST_NUM ':' '\n' sentencia {
    }
-   | CASE TOKEN_CONST ':' sentencia {
+   | CASE CONST_NUM ':' sentencia {
    }
    ;
 
@@ -608,14 +669,19 @@ sentencia_break
 
 sentencia_return
    : RETURN ';' {
+        validar_return_sin_valor((Ubicacion){ @1.first_line, @1.first_column });
    }
    | RETURN exp ';' {
-}
+        validar_return_con_valor($2, 
+                                (Ubicacion){ @2.first_line, @2.first_column },
+                                (Ubicacion){ @1.first_line, @1.first_column });
+        free($2);
+   }
 
 /* ------------------ DEFINICIONES DE FUNCIONES ------------------ */
 
 definicion_funcion
-    : tipo_basico IDENTIFICADOR '(' parametros_opt ')' sentencia_compuesta {
+    : tipo_basico IDENTIFICADOR '(' parametros_opt ')' {
       ElementoEntrada* params = (ElementoEntrada*) $4;
       int cantidad = 0;
       if (params != NULL) {
@@ -627,6 +693,9 @@ definicion_funcion
          (Ubicacion){ @2.first_line, @2.first_column }
       );
       TS_insertar(us);
+      TS_establecer_funcion_actual($2);
+    } sentencia_compuesta {
+      TS_limpiar_funcion_actual();
       free($1);
       free($2);
     }
@@ -691,7 +760,7 @@ int main(int argc, char *argv[]) {
    liberar_memoria_lista(&lista_no_reconocidos);
    liberar_memoria_lista(&TS);
    TS_liberar_errores();
-
+   TS_limpiar_funcion_actual();
 
    return 0;
 }

@@ -1,6 +1,6 @@
 #include <stdlib.h>
 #include <string.h>
-#include "errores_semanticos.h"
+#include "../include/errores_semanticos.h"
 
 static struct {
     ErrorSemantico* items;
@@ -51,7 +51,7 @@ void TS_imprimir_errores_semanticos(FILE* out) {
     }
 }
 
-void TS_liberar_errores() {
+void TS_liberar_errores(void) {
     for (size_t i = 0; i < ListaErrores.longitud; i++) {
         free(ListaErrores.items[i].mensaje);
         if (ListaErrores.items[i].nota) free(ListaErrores.items[i].nota);

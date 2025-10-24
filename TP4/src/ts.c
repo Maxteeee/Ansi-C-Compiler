@@ -1,11 +1,10 @@
+#include <stdlib.h>
 #include "../include/ts.h"
 #include "../include/categorias/funciones.h"
 
 ListaUnidadSintactica TS;
 
-const ListaUnidadSintactica* obtener_lista_tabla_simbolos(void) {
-    return &TS;
-}
+static char* funcion_actual_nombre = NULL;
 
 UnidadSintactica* TS_buscar(const char* nombre) {
     for (size_t i = 0; i < TS.longitud; i++) {
@@ -25,7 +24,7 @@ void TS_insertar(UnidadSintactica us) {
     }
 
     if (TS.longitud >= TS.capacidad) {
-        size_t nueva_capacidad = TS.capacidad == 0 ? 8 : TS.capacidad * 2;
+        size_t nueva_capacidad = TS.capacidad == 0 ? 8 : TS.capacidad + 1;
         UnidadSintactica* nuevos = realloc(TS.items, nueva_capacidad * sizeof(UnidadSintactica));
         if (!nuevos) return;
         TS.items = nuevos;
@@ -101,6 +100,33 @@ char* TS_buscar_tipo(const char* nombre) {
     return elem ? elem->tipoRetorno : NULL;
 }
 
+char* TS_obtener_tipo_completo(const char* nombre) {
+    UnidadSintactica* elem = TS_buscar(nombre);
+    if (!elem) return NULL;
+    
+    // Si es una función, construir tipo de puntero a función
+    if (elem->categoria == CAT_DEFINICION_EXTERNA) {
+        char* buffer = malloc(512);
+        char* params = malloc(256);
+        
+        if (elem->cantidadParametros == 0 || !elem->parametros ||
+            (elem->parametros[0].tipo && strcmp(elem->parametros[0].tipo, "void") == 0)) {
+            strcpy(params, "void");
+        } else {
+            for (uint32_t i = 0; i < elem->cantidadParametros; i++) {
+                if (i > 0) strcat(params, ", ");
+                strcat(params, elem->parametros[i].tipo);
+            }
+        }
+        
+        sprintf(buffer, "%s (*)(%s)", elem->tipoRetorno, params);
+        return buffer;
+    }
+    
+    // Para variables, devolver el tipo directamente
+    return elem->tipoRetorno;
+}
+
 static const char* extraer_tipo_base(const char* tipo) {
     if (!tipo) return NULL;
     
@@ -132,6 +158,39 @@ static int es_tipo_numerico(const char* tipo_base) {
             return 1;
         }
     }
+    
+    return 0;
+}
+
+void TS_establecer_funcion_actual(const char* nombre) {
+    if (funcion_actual_nombre) {
+        free(funcion_actual_nombre);
+    }
+    funcion_actual_nombre = strdup(nombre);
+}
+
+void TS_limpiar_funcion_actual(void) {
+    if (funcion_actual_nombre) {
+        free(funcion_actual_nombre);
+        funcion_actual_nombre = NULL;
+    }
+}
+
+UnidadSintactica* TS_obtener_info_funcion_actual(void) {
+    if (!funcion_actual_nombre) {
+        return NULL;
+    }
+    return TS_buscar(funcion_actual_nombre);
+}
+
+int TS_tipos_compatibles(const char* tipo1, const char* tipo2) {
+    if (!tipo1 || !tipo2) return 0;
+    if (strcmp(tipo1, tipo2) == 0) return 1;
+    
+    // Conversiones implícitas permitidas
+    if (strcmp(tipo1, "int") == 0 && strcmp(tipo2, "long") == 0) return 1;
+    if (strcmp(tipo1, "float") == 0 && strcmp(tipo2, "double") == 0) return 1;
+    if (strcmp(tipo1, "unsigned int") == 0 && strcmp(tipo2, "int") == 0) return 1;
     
     return 0;
 }

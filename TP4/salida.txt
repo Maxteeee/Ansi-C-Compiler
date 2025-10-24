@@ -7,26 +7,27 @@ d: unsigned int, linea 13, columna 60
 e: const float, linea 14, columna 17
 f: const float, linea 14, columna 64
 i: int, linea 16, columna 13
-acumulador: float, linea 64, columna 11
+acumulador: float, linea 63, columna 11
 
 * Listado de funciones declaradas y definidas:
 imprimir: definicion, input: void, retorna: void, linea 1
-potencia: declaracion, input: float base, retorna: float, linea 8
+potencia: declaracion, input: float base, unsigned long , retorna: float, linea 8
 incremento: declaracion, input: int y, retorna: int, linea 9
 main: definicion, input: void, retorna: int, linea 12
 
 * Listado de errores semanticos:
 2:5: Funcion 'printf' sin declarar
+13:30: Incompatibilidad de tipos al inicializar el tipo 'unsigned int' usando el tipo 'char*'
 13:66: Operandos invalidos del operador binario * (tienen 'unsigned int' y 'char*')
 14:21: Insuficientes argumentos para la funcion 'potencia'
 Nota: declarado aqui: 8:42
-14:48: Operandos invalidos del operador binario * (tienen 'error' y 'int')
+14:21: Incompatibilidad de tipos al inicializar el tipo 'unsigned int' usando el tipo 'float'
+14:68: Incompatibilidad de tipos al inicializar el tipo 'const float' usando el tipo 'void'
 19:17: Insuficientes argumentos para la funcion 'incremento'
 Nota: declarado aqui: 9:22
-26:15: Incompatibilidad de tipos en la asignacion: se esperaba 'unsigned int' pero se obtuvo 'a'
 29:13: Se requiere un valor-L modificable como operando izquierdo de la asignacion
 30:23: Asignacion de la variable de solo lectura 'e'
-30:23: Incompatibilidad de tipos en la asignacion: se esperaba 'const float' pero se obtuvo 'int'
+31:20: Incompatibilidad de tipos al retornar el tipo 'void (*)(void)' pero se esperaba 'int'
 34:5: Insuficientes argumentos para la funcion 'incremento'
 Nota: declarado aqui: 9:22
 35:32: Operandos invalidos del operador binario * (tienen 'int' y 'void')
@@ -39,9 +40,10 @@ Nota: declarado aqui: 8:42
 38:5: Insuficientes argumentos para la funcion 'potencia'
 Nota: declarado aqui: 8:42
 39:9: No se ignora el valor de retorno void como deberia ser
+40:12: Incompatibilidad de tipos al retornar el tipo 'char*' pero se esperaba 'int'
 
 * Listado de errores sintacticos
-"c=a": linea 27
+"c=a": linea 26
 
 * Listado de errores lexicos:
 @double: linea 30, columna 15
