@@ -75,10 +75,10 @@ octdigito [0-7]
     return CONST_NUM;
 }
 
-{digito}+"."{digito}+([eE][+-]?{digito}+)?[fFlL]? {
+{digito}+(\.{digito}+)?([eE][+-]?{digito}+)?[fFlL]? {
     append_to_buffer(yytext);
     yylloc.last_column += yyleng;
-    yylval.double_type = strtod(yytext, NULL);
+    yylval.str = strdup(yytext);
     return CONST_NUM;
 }
 
