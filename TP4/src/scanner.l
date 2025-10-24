@@ -65,37 +65,38 @@ octdigito [0-7]
     append_to_buffer(yytext);
     yylloc.last_column += yyleng;
     yylval.unsigned_long_type = strtoul(yytext, NULL, 16);
-    return TOKEN_CONST;
+    return CONST_NUM;
 }
 
 0{octdigito}* {
     append_to_buffer(yytext);
     yylloc.last_column += yyleng;
     yylval.unsigned_long_type = strtoul(yytext, NULL, 8);
-    return TOKEN_CONST;
+    return CONST_NUM;
 }
 
 {digito}+"."{digito}+([eE][+-]?{digito}+)?[fFlL]? {
     append_to_buffer(yytext);
     yylloc.last_column += yyleng;
     yylval.double_type = strtod(yytext, NULL);
-    return TOKEN_CONST;
+    return CONST_NUM;
 }
 
 \'([^\\']|\\[nt0'"\\]|\\[0-7]{1,3}|\\x{hexdigito}+)?\' {
     append_to_buffer(yytext);
     yylloc.last_column += yyleng;
     yylval.char_type = yytext[0]; 
-    return TOKEN_CONST;
+    return CONST_NUM;
 }
 
 [1-9]{digito}* {
     append_to_buffer(yytext);
     yylloc.last_column += yyleng;
     yylval.unsigned_long_type = strtoul(yytext, NULL, 10);
-    return TOKEN_CONST;
+    return CONST_NUM;
 }
 
+"const"     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return CONST; }
 "char"      {  append_to_buffer(yytext); yylloc.last_column += yyleng; return CHAR; }
 "double"    {  append_to_buffer(yytext); yylloc.last_column += yyleng; return DOUBLE; }
 "float"     {  append_to_buffer(yytext); yylloc.last_column += yyleng; return FLOAT; }
