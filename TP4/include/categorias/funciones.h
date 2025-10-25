@@ -15,6 +15,8 @@ UnidadSintactica US_crear_funcion(char* nombre, uint32_t tipo, char* tipoRetorno
 
 ElementoEntrada EE_crear_elemento_entrada(char* tipo, char* nombre);
 
+int funciones_tipos_compatibles(const UnidadSintactica* f1, const UnidadSintactica* f2);
+
 
 #endif
 

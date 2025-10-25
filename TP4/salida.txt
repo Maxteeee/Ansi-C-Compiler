@@ -11,14 +11,15 @@ acumulador: float, linea 63, columna 11
 
 * Listado de funciones declaradas y definidas:
 imprimir: definicion, input: void, retorna: void, linea 1
-potencia: declaracion, input: float base, unsigned long , retorna: float, linea 8
+potencia: declaracion, input: float base, unsigned long, retorna: float, linea 8
 incremento: declaracion, input: int y, retorna: int, linea 9
 main: definicion, input: void, retorna: int, linea 12
+incremento: definicion, input: int x, retorna: int, linea 43
 
 * Listado de errores semanticos:
 2:5: Funcion 'printf' sin declarar
 13:30: Incompatibilidad de tipos al inicializar el tipo 'unsigned int' usando el tipo 'char*'
-13:66: Operandos invalidos del operador binario * (tienen 'unsigned int' y 'char*')
+13:66: Operandos invalidos del operador binario * (tienen 'unsigned int' y 'char*'): 13:66
 14:21: Insuficientes argumentos para la funcion 'potencia'
 Nota: declarado aqui: 8:42
 14:68: Incompatibilidad de tipos al inicializar el tipo 'float' usando el tipo 'void (*)(void)'
@@ -29,8 +30,8 @@ Nota: declarado aqui: 9:22
 31:20: Incompatibilidad de tipos al retornar el tipo 'void (*)(void)' pero se esperaba 'int'
 34:5: Insuficientes argumentos para la funcion 'incremento'
 Nota: declarado aqui: 9:22
-35:32: Operandos invalidos del operador binario * (tienen 'int' y 'void')
-35:5: Demasiados argumentos para la funcion 'potencia'
+35:32: Operandos invalidos del operador binario * (tienen 'int' y 'void'): 35:32
+35:5: Insuficientes argumentos para la funcion 'potencia'
 Nota: declarado aqui: 8:42
 36:5: Demasiados argumentos para la funcion 'potencia'
 Nota: declarado aqui: 8:42

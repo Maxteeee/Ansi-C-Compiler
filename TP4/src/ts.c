@@ -17,10 +17,41 @@ UnidadSintactica* TS_buscar(const char* nombre) {
 
 void TS_insertar(UnidadSintactica us) {
     UnidadSintactica* existente = TS_buscar(us.lexema);
-    if (existente) {
+    
+    // Para variables (CAT_DECLARACION), no permitir duplicados
+    if (existente && us.categoria != CAT_DEFINICION_EXTERNA) {
        // printf("%d:%d: Error semántico: '%s' ya fue declarado.\n",
             //    us.ubicacion.linea, us.ubicacion.columna, us.lexema);
         return; 
+    }
+    
+    // Para funciones (CAT_DEFINICION_EXTERNA):
+    if (us.categoria == CAT_DEFINICION_EXTERNA) {
+        // Buscar si ya existe una entrada previa con el mismo nombre
+        for (size_t i = 0; i < TS.longitud; i++) {
+            if (strcmp(TS.items[i].lexema, us.lexema) == 0 &&
+                TS.items[i].categoria == CAT_DEFINICION_EXTERNA) {
+                
+                // Si estamos insertando una DECLARACIÓN y ya existe cualquier cosa, no insertar
+                if (us.tipo == FUNC_PROTOTIPO) {
+                    return;
+                }
+                
+                // Si estamos insertando una DEFINICIÓN y ya existe una definición, no insertar
+                if (us.tipo != FUNC_PROTOTIPO && TS.items[i].tipo != FUNC_PROTOTIPO) {
+                    return;
+                }
+                
+                // Si estamos insertando una DEFINICIÓN y ya existe una DECLARACIÓN,
+                // verificar compatibilidad de tipos
+                if (us.tipo != FUNC_PROTOTIPO && TS.items[i].tipo == FUNC_PROTOTIPO) {
+                    if (!funciones_tipos_compatibles(&us, &TS.items[i])) {
+                        // Tipos incompatibles, no insertar la definición
+                        return;
+                    }
+                }
+            }
+        }
     }
 
     if (TS.longitud >= TS.capacidad) {
