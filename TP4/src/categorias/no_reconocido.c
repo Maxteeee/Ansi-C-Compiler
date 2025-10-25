@@ -17,7 +17,7 @@ UnidadSintactica US_crear_no_reconocido(uint32_t tipo, char* lexema, Ubicacion u
 }
 
 void imprimir_no_reconocidos(FILE *out) {
-    fprintf(out, "* Listado de estructuras sintacticas no reconocidas:\n");
+    fprintf(out, "* Listado de errores sintacticos:\n");
     
     int hay_errores_sintacticos = 0;
     for (size_t i = 0; i < lista_no_reconocidos.longitud; i++) {
@@ -33,9 +33,9 @@ void imprimir_no_reconocidos(FILE *out) {
     if (!hay_errores_sintacticos) {
         fprintf(out, "-\n");
     }
-    
-    fprintf(out, "\n* Listado de cadenas no reconocidas:\n");
-    
+
+    fprintf(out, "\n* Listado de errores lexicos:\n");
+
     int hay_errores_lexicos = 0;
     for (size_t i = 0; i < lista_no_reconocidos.longitud; i++) {
         UnidadSintactica *us = &lista_no_reconocidos.items[i];
