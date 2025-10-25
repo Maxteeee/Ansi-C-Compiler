@@ -1,9 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../include/ts.h"
-#include "../include/errores_semanticos.h"
-#include "../include/semantica/validaciones_asignacion.h"
+#include "../../include/ts.h"
+#include "../../include/errores_semanticos.h"
+#include "../../include/semantica/validaciones_asignacion.h"
 
 static const char* extraer_tipo_base_asignacion(const char* tipo) {
     if (!tipo) return "error";
@@ -40,6 +40,13 @@ char* validar_asignacion_lvalue(const char* izq, const char* der, unsigned int l
         char msg[128];
         snprintf(msg, sizeof(msg), "Asignacion de la variable de solo lectura '%s'", simbolo->lexema);
         agregar_error_semantico(linea, columna, msg, NULL);
+    }
+
+    // Verificar si se intenta asignar un valor void
+    if (der && strcmp(der, "void") == 0) {
+        agregar_error_semantico(linea, columna,
+            "No se ignora el valor de retorno void como deberia ser", NULL);
+        return strdup("error");
     }
 
     return simbolo->tipoRetorno ? strdup(simbolo->tipoRetorno) : strdup("error");
