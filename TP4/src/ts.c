@@ -250,13 +250,11 @@ char* TS_obtener_tipo_completo(const char* nombre) {
     if (!elem) return NULL;
 
     if (elem->categoria == CAT_DEFINICION_EXTERNA) {
-        // Construir "ret (*)(param,...)" SIEMPRE en heap
         char* buffer = (char*)malloc(512);
         char* params = (char*)malloc(256);
         if (!buffer || !params) { free(buffer); free(params); return NULL; }
         params[0] = '\0';
 
-        // Primero verificamos cantidadParametros y elem->parametros antes de acceder a parametros[0]
         if (elem->cantidadParametros == 0 || !elem->parametros) {
             strcpy(params, "void");
         } else if (elem->cantidadParametros > 0 && elem->parametros[0].tipo && 
@@ -277,7 +275,6 @@ char* TS_obtener_tipo_completo(const char* nombre) {
         return buffer;
     }
 
-    // Variable → devolver SIEMPRE copia en heap (para que el llamador pueda free sin riesgo)
     const char* t = elem->tipoRetorno ? elem->tipoRetorno : "(sin tipo)";
     char* copia = (char*)malloc(strlen(t) + 1);
     if (!copia) return NULL;
@@ -288,7 +285,6 @@ char* TS_obtener_tipo_completo(const char* nombre) {
 static const char* extraer_tipo_base(const char* tipo) {
     if (!tipo) return NULL;
 
-    // Buscar la última palabra (el tipo base)
     const char* ultima_palabra = tipo;
     const char* ptr = tipo;
 
@@ -302,7 +298,6 @@ static const char* extraer_tipo_base(const char* tipo) {
     return ultima_palabra;
 }
 
-// Verifica si un tipo base es numérico
 static int es_tipo_numerico(const char* tipo_base) {
     if (!tipo_base) return 0;
 
@@ -345,7 +340,6 @@ int TS_tipos_compatibles(const char* tipo1, const char* tipo2) {
     if (!tipo1 || !tipo2) return 0;
     if (strcmp(tipo1, tipo2) == 0) return 1;
 
-    // Conversiones implícitas permitidas
     if (strcmp(tipo1, "int") == 0 && strcmp(tipo2, "long") == 0) return 1;
     if (strcmp(tipo1, "float") == 0 && strcmp(tipo2, "double") == 0) return 1;
     if (strcmp(tipo1, "unsigned int") == 0 && strcmp(tipo2, "int") == 0) return 1;
