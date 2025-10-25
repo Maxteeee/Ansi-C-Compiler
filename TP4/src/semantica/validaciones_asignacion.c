@@ -1,9 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../include/ts.h"
-#include "../include/errores_semanticos.h"
-#include "../include/semantica/validaciones_asignacion.h"
+#include "../../include/ts.h"
+#include "../../include/errores_semanticos.h"
+#include "../../include/semantica/validaciones_asignacion.h"
 
 static const char* extraer_tipo_base_asignacion(const char* tipo) {
     if (!tipo) return "error";

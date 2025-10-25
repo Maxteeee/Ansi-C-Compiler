@@ -18,10 +18,18 @@ incremento: definicion, input: int x, retorna: int, linea 43
 
 * Listado de errores semanticos:
 2:5: Funcion 'printf' sin declarar
+7:5: 'imprimir' redeclarado como un tipo diferente de simbolo
+Nota: la declaracion previa de 'imprimir' es de tipo 'void(void)': 1:6
+10:24: Declaracion inconsistente de la funcion 'incremento'
+Nota: la declaracion previa de 'incremento' es de tipo 'int(int)': 9:22
 13:30: Incompatibilidad de tipos al inicializar el tipo 'unsigned int' usando el tipo 'char*'
+13:57: Redeclaracion de 'c'
+Nota: la declaracion previa de 'c' es de tipo 'unsigned int': 13:48
 13:66: Operandos invalidos del operador binario * (tienen 'unsigned int' y 'char*'): 13:66
 14:21: Insuficientes argumentos para la funcion 'potencia'
 Nota: declarado aqui: 8:42
+14:61: 'a' redeclarado con un tipo diferente
+Nota: la declaracion previa de 'a' es de tipo 'unsigned int': 13:18
 14:68: Incompatibilidad de tipos al inicializar el tipo 'float' usando el tipo 'void (*)(void)'
 19:17: Insuficientes argumentos para la funcion 'incremento'
 Nota: declarado aqui: 9:22
@@ -31,9 +39,9 @@ Nota: declarado aqui: 9:22
 34:5: Insuficientes argumentos para la funcion 'incremento'
 Nota: declarado aqui: 9:22
 35:32: Operandos invalidos del operador binario * (tienen 'int' y 'void'): 35:32
-35:5: Insuficientes argumentos para la funcion 'potencia'
+35:5: Demasiados argumentos para la funcion 'potencia'
 Nota: declarado aqui: 8:42
-36:5: Demasiados argumentos para la funcion 'potencia'
+36:5: Insuficientes argumentos para la funcion 'potencia'
 Nota: declarado aqui: 8:42
 37:5: Insuficientes argumentos para la funcion 'potencia'
 Nota: declarado aqui: 8:42
@@ -41,6 +49,10 @@ Nota: declarado aqui: 8:42
 Nota: declarado aqui: 8:42
 39:9: No se ignora el valor de retorno void como deberia ser
 40:12: Incompatibilidad de tipos al retornar el tipo 'char*' pero se esperaba 'int'
+47:5: Redefinicion de la funcion 'incremento'
+Nota: definida aqui: 43:5
+62:8: Declaracion inconsistente de la funcion 'potencia'
+Nota: la declaracion previa de 'potencia' es de tipo 'float(float, unsigned long)': 8:42
 
 * Listado de errores sintacticos
 "c=a": linea 26
