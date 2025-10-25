@@ -59,5 +59,6 @@ int TS_tipos_compatibles_para_mult(const char* tipo1, const char* tipo2);
 void TS_establecer_funcion_actual(const char* nombre);
 void TS_limpiar_funcion_actual(void);
 UnidadSintactica* TS_obtener_info_funcion_actual(void);
+UnidadSintactica* TS_buscar_funcion_por_arity(const char* nombre, int arity);
 
 #endif

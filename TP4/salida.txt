@@ -19,11 +19,13 @@ main: definicion, input: void, retorna: int, linea 12
 2:5: Funcion 'printf' sin declarar
 13:30: Incompatibilidad de tipos al inicializar el tipo 'unsigned int' usando el tipo 'char*'
 13:66: Operandos invalidos del operador binario * (tienen 'unsigned int' y 'char*')
-14:21: Insuficientes argumentos para la funcion 'potencia'
-Nota: declarado aqui: 8:42
+8:42: Incompatibilidad de tipos para el argumento 1 de 'potencia'
+Nota: se esperaba 'float' pero el argumento es de tipo 'int': 8:42
 14:68: Incompatibilidad de tipos al inicializar el tipo 'float' usando el tipo 'void (*)(void)'
-19:17: Insuficientes argumentos para la funcion 'incremento'
-Nota: declarado aqui: 9:22
+17:9: Demasiados argumentos para la funcion 'f'
+Nota: declarado aqui: 14:64
+9:22: Incompatibilidad de tipos para el argumento 1 de 'incremento'
+Nota: se esperaba 'int' pero el argumento es de tipo 'c': 9:22
 29:13: Se requiere un valor-L modificable como operando izquierdo de la asignacion
 30:13: Asignacion de la variable de solo lectura 'e'
 31:20: Incompatibilidad de tipos al retornar el tipo 'void (*)(void)' pero se esperaba 'int'
@@ -32,12 +34,10 @@ Nota: declarado aqui: 9:22
 35:32: Operandos invalidos del operador binario * (tienen 'int' y 'void')
 35:5: Demasiados argumentos para la funcion 'potencia'
 Nota: declarado aqui: 8:42
-36:5: Demasiados argumentos para la funcion 'potencia'
-Nota: declarado aqui: 8:42
-37:5: Insuficientes argumentos para la funcion 'potencia'
-Nota: declarado aqui: 8:42
-38:5: Insuficientes argumentos para la funcion 'potencia'
-Nota: declarado aqui: 8:42
+8:42: Incompatibilidad de tipos para el argumento 1 de 'potencia'
+Nota: se esperaba 'float' pero el argumento es de tipo 'unsigned int': 8:42
+8:42: Incompatibilidad de tipos para el argumento 1 de 'potencia'
+Nota: se esperaba 'float' pero el argumento es de tipo 'char*': 8:42
 39:9: No se ignora el valor de retorno void como deberia ser
 40:12: Incompatibilidad de tipos al retornar el tipo 'char*' pero se esperaba 'int'
 
