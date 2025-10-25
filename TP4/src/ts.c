@@ -3,14 +3,12 @@
 #include "../include/categorias/funciones.h"
 #include "../include/errores_semanticos.h"
 
-// ------------------ helpers privados de ts.c ------------------
-
-// Compara dos strings y devuelve 1 si son iguales, 0 si no.
+// Compara dos strings y devuelve 1 si son iguales, 0 si no (protección contra NULL)
 static int ts_str_eq(const char* a, const char* b) {
     return a && b && strcmp(a,b)==0;
 }
 
-// Arma "ret(param,...)" para funciones, p.ej. "void(void)" o "int(int, float)"
+// Construye firma de función: "ret(param,...)" ej: "void(void)" o "int(int, float)"
 static void ts_firma_func_to_str(const UnidadSintactica* f, char* out, size_t n) {
     if(!f || !out || n==0) return;
     size_t u = 0;
@@ -23,11 +21,11 @@ static void ts_firma_func_to_str(const UnidadSintactica* f, char* out, size_t n)
             u += snprintf(out+u, n-u, "%s%s", t, (i+1<f->cantidadParametros)?", ":"");
         }
     }
-    u += snprintf(out+u, n-u, ")");  // cierra la firma
+    u += snprintf(out+u, n-u, ")");
     if(u<n) out[u] = '\0'; else out[n-1] = '\0';
 }
 
-// Compara retorno y tipos de parámetros (ignora nombres)
+// Compara firmas de funciones (retorno + parámetros, ignora nombres)
 static int ts_firmas_iguales(const UnidadSintactica* a, const UnidadSintactica* b) {
     if(!a || !b) return 0;
     if(!ts_str_eq(a->tipoRetorno, b->tipoRetorno)) return 0;
@@ -40,7 +38,34 @@ static int ts_firmas_iguales(const UnidadSintactica* a, const UnidadSintactica* 
     return 1;
 }
 
-// --------------------------------------------------------------
+static void reportar_error_con_nota(
+    const char* mensaje,
+    const UnidadSintactica* nueva,
+    const UnidadSintactica* previa,
+    const char* tipo_previo)
+{
+    char msg[256];
+    snprintf(msg, sizeof msg, "%s", mensaje);
+    
+    char nota[256];
+    snprintf(nota, sizeof nota,
+             "la declaracion previa de '%s' es de tipo '%s': %u:%u",
+             previa->lexema, tipo_previo,
+             previa->ubicacion.linea, previa->ubicacion.columna);
+    
+    agregar_error_semantico(nueva->ubicacion.linea, nueva->ubicacion.columna, msg, nota);
+}
+
+static void reportar_error_redefinicion_func(const UnidadSintactica* nueva, const UnidadSintactica* previa) {
+    char msg[256];
+    snprintf(msg, sizeof msg, "Redefinicion de la funcion '%s'", nueva->lexema);
+    
+    char nota[256];
+    snprintf(nota, sizeof nota, "definida aqui: %u:%u",
+             previa->ubicacion.linea, previa->ubicacion.columna);
+    
+    agregar_error_semantico(nueva->ubicacion.linea, nueva->ubicacion.columna, msg, nota);
+}
 
 ListaUnidadSintactica TS;
 
@@ -59,13 +84,12 @@ void TS_insertar(UnidadSintactica us) {
     UnidadSintactica* existente = TS_buscar(us.lexema);
 
     if (existente) {
-        // --- Control de declaración de símbolos ---
         int ex_es_var  = (existente->categoria == CAT_DECLARACION);
         int ex_es_func = (existente->categoria == CAT_DEFINICION_EXTERNA);
         int us_es_var  = (us.categoria == CAT_DECLARACION);
         int us_es_func = (us.categoria == CAT_DEFINICION_EXTERNA);
 
-        // CASO 2 — Tipo diferente de símbolo (var ↔ func)
+        // CASO 1: Tipo diferente de símbolo (var ↔ func)
         if ((ex_es_var && us_es_func) || (ex_es_func && us_es_var)) {
             char tipo_prev[256] = {0};
             if (ex_es_var) {
@@ -77,101 +101,68 @@ void TS_insertar(UnidadSintactica us) {
 
             char msg[256];
             snprintf(msg, sizeof msg, "'%s' redeclarado como un tipo diferente de simbolo", us.lexema);
-
-            char nota[256];
-            snprintf(nota, sizeof nota,
-                     "la declaracion previa de '%s' es de tipo '%s': %u:%u",
-                     existente->lexema, tipo_prev,
-                     existente->ubicacion.linea, existente->ubicacion.columna);
-
-            agregar_error_semantico(us.ubicacion.linea, us.ubicacion.columna, msg, nota);
+            reportar_error_con_nota(msg, &us, existente, tipo_prev);
             return;
         }
 
-        // CASO 4 — Redeclaración de variable (mismo tipo)
+        // CASO 2: Redeclaración de variable (mismo tipo)
         if (ex_es_var && us_es_var && ts_str_eq(existente->tipoRetorno, us.tipoRetorno)) {
             char msg[256];
             snprintf(msg, sizeof msg, "Redeclaracion de '%s'", us.lexema);
-
-            char nota[256];
-            snprintf(nota, sizeof nota,
-                     "la declaracion previa de '%s' es de tipo '%s': %u:%u",
-                     existente->lexema,
-                     existente->tipoRetorno ? existente->tipoRetorno : "(sin tipo)",
-                     existente->ubicacion.linea, existente->ubicacion.columna);
-
-            agregar_error_semantico(us.ubicacion.linea, us.ubicacion.columna, msg, nota);
+            const char* tipo = existente->tipoRetorno ? existente->tipoRetorno : "(sin tipo)";
+            reportar_error_con_nota(msg, &us, existente, tipo);
             return;
         }
 
-        // CASO 3 — Conflicto de tipos (var ↔ var con tipos distintos)
+        // CASO 3: Redeclaración de variable (tipo diferente)
         if (ex_es_var && us_es_var && !ts_str_eq(existente->tipoRetorno, us.tipoRetorno)) {
             char msg[256];
             snprintf(msg, sizeof msg, "'%s' redeclarado con un tipo diferente", us.lexema);
-
-            char nota[256];
-            snprintf(nota, sizeof nota,
-                     "la declaracion previa de '%s' es de tipo '%s': %u:%u",
-                     existente->lexema,
-                     existente->tipoRetorno ? existente->tipoRetorno : "(sin tipo)",
-                     existente->ubicacion.linea, existente->ubicacion.columna);
-
-            agregar_error_semantico(us.ubicacion.linea, us.ubicacion.columna, msg, nota);
+            const char* tipo = existente->tipoRetorno ? existente->tipoRetorno : "(sin tipo)";
+            reportar_error_con_nota(msg, &us, existente, tipo);
             return;
         }
 
-        // CASO 5 — Reglas de funciones (redefinición / firmas inconsistentes / upgrade)
+        // CASO 4: Funciones - validar redefinición, firmas y permitir prototipo+definición
         if (ex_es_func && us_es_func) {
             int ex_def = (existente->tipo == FUNC_DEFINICION);
             int us_def = (us.tipo == FUNC_DEFINICION);
 
-            // a) ambas definiciones -> redefinición
+            // Verificar si ya existe otra definición (puede haber múltiples prototipos)
+            if (us_def) {
+                for (size_t i = 0; i < TS.longitud; i++) {
+                    if (TS.items[i].lexema && strcmp(TS.items[i].lexema, us.lexema) == 0 &&
+                        TS.items[i].categoria == CAT_DEFINICION_EXTERNA &&
+                        TS.items[i].tipo == FUNC_DEFINICION) {
+                        reportar_error_redefinicion_func(&us, &TS.items[i]);
+                        return;
+                    }
+                }
+            }
+
             if (ex_def && us_def) {
-                char msg[256];
-                snprintf(msg, sizeof msg, "Redefinicion de la funcion '%s'", us.lexema);
-
-                char nota[256];
-                snprintf(nota, sizeof nota, "definida aqui: %u:%u",
-                         existente->ubicacion.linea, existente->ubicacion.columna);
-
-                agregar_error_semantico(us.ubicacion.linea, us.ubicacion.columna, msg, nota);
+                reportar_error_redefinicion_func(&us, existente);
                 return;
             }
 
-            // b) firmas distintas -> declaraciones/definiciones inconsistentes
             if (!ts_firmas_iguales(existente, &us)) {
                 char firma_prev[256] = {0};
                 ts_firma_func_to_str(existente, firma_prev, sizeof firma_prev);
-
                 char msg[256];
                 snprintf(msg, sizeof msg, "Declaracion inconsistente de la funcion '%s'", us.lexema);
-
-                char nota[256];
-                snprintf(nota, sizeof nota,
-                         "la declaracion previa de '%s' es de tipo '%s': %u:%u",
-                         existente->lexema, firma_prev,
-                         existente->ubicacion.linea, existente->ubicacion.columna);
-
-                agregar_error_semantico(us.ubicacion.linea, us.ubicacion.columna, msg, nota);
+                reportar_error_con_nota(msg, &us, existente, firma_prev);
                 return;
             }
 
-            // c) misma firma:
-            //    - si lo nuevo es definición y lo previo era prototipo -> upgrade (sin duplicar entrada)
-            //    - si ambos son prototipos -> ignorar
-            if (us_def && !ex_def) {
-                existente->tipo = FUNC_DEFINICION;
-                existente->ubicacion = us.ubicacion; // conservar ubicación de la definición real
-            }
-            return;
+            if (!us_def && !ex_def) return;
+            if (ex_def && !us_def) return;
+            
+            // Si llega aquí: prototipo + definición compatible → permite inserción
         }
-
-        return;
     }
 
-    // --- Inserción normal ---
     if (TS.longitud >= TS.capacidad) {
-        size_t nueva_capacidad = TS.capacidad == 0 ? 8 : TS.capacidad * 2;  // duplicar capacidad
+        size_t nueva_capacidad = TS.capacidad == 0 ? 8 : TS.capacidad * 2;
         UnidadSintactica* nuevos = realloc(TS.items, nueva_capacidad * sizeof(UnidadSintactica));
         if (!nuevos) return;
         TS.items = nuevos;
@@ -224,12 +215,10 @@ void TS_imprimir_funciones(FILE *out) {
                 for (uint32_t j = 0; j < us->cantidadParametros; j++) {
                     fprintf(out, "%s", us->parametros[j].tipo ? us->parametros[j].tipo : "(sin tipo)");
                     
-                    // Solo imprimir el nombre si existe y no está vacío
                     if (us->parametros[j].nombre && us->parametros[j].nombre[0] != '\0') {
                         fprintf(out, " %s", us->parametros[j].nombre);
                     }
                     
-                    // Imprimir coma solo si no es el último parámetro
                     if (j + 1 < us->cantidadParametros) {
                         fprintf(out, ", ");
                     }

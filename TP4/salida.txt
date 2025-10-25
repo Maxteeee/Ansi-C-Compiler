@@ -12,8 +12,9 @@ acumulador: float, linea 63, columna 11
 * Listado de funciones declaradas y definidas:
 imprimir: definicion, input: void, retorna: void, linea 1
 potencia: declaracion, input: float base, unsigned long, retorna: float, linea 8
-incremento: definicion, input: int y, retorna: int, linea 43
+incremento: declaracion, input: int y, retorna: int, linea 9
 main: definicion, input: void, retorna: int, linea 12
+incremento: definicion, input: int x, retorna: int, linea 43
 
 * Listado de errores semanticos:
 2:5: Funcion 'printf' sin declarar
