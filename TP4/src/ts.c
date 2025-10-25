@@ -73,10 +73,17 @@ void TS_imprimir_funciones(FILE *out) {
                 fprintf(out, "void");
             } else {
                 for (uint32_t j = 0; j < us->cantidadParametros; j++) {
-                    fprintf(out, "%s %s",
-                            us->parametros[j].tipo ? us->parametros[j].tipo : "(sin tipo)",
-                            us->parametros[j].nombre ? us->parametros[j].nombre : "(sin nombre)");
-                    if (j + 1 < us->cantidadParametros) fprintf(out, ", ");
+                    fprintf(out, "%s", us->parametros[j].tipo ? us->parametros[j].tipo : "(sin tipo)");
+                    
+                    // Solo imprimir el nombre si existe y no está vacío
+                    if (us->parametros[j].nombre && us->parametros[j].nombre[0] != '\0') {
+                        fprintf(out, " %s", us->parametros[j].nombre);
+                    }
+                    
+                    // Imprimir coma solo si no es el último parámetro
+                    if (j + 1 < us->cantidadParametros) {
+                        fprintf(out, ", ");
+                    }
                 }
             }
 

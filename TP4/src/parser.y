@@ -44,7 +44,7 @@ extern FILE* yyin;
 
 
    /* Para requirle a Bison que describa más detalladamente los mensajes de error al invocar a yyerror */
-%define parse.error verbose
+%error-verbose
    /* Nota: esta directiva es para Bison 2.x. En Bison v3.0+, se reemplazó por: %define parse.error verbose */
 
 
@@ -164,15 +164,15 @@ exp
 
    
       if (!TS_tipos_compatibles_para_mult(tipoIzq, tipoDer)) {
-      char* msg = malloc(256);
-      sprintf(msg, "Operandos invalidos del operador binario * (tienen '%s' y '%s')", tipoIzq, tipoDer);
-      agregar_error_semantico(@2.first_line, @2.first_column, msg, NULL);
-      free(msg);
+         char* msg = malloc(256);
+         sprintf(msg, "Operandos invalidos del operador binario * (tienen '%s' y '%s'): %d:%d", tipoIzq, tipoDer, @2.first_line, @2.first_column);
+         agregar_error_semantico(@2.first_line, @2.first_column, msg, NULL);
+         free(msg);
 
-      tipoResultado = strdup("error");
-   } else {
-      tipoResultado = strdup(tipoIzq);
-   }
+         tipoResultado = strdup("error");
+      } else {
+         tipoResultado = strdup(tipoIzq);
+      }
 
       $$ = tipoResultado;
 
