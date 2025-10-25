@@ -1,36 +1,46 @@
 * Listado de variables declaradas (tipo de dato y numero de linea):
-compartida : int, linea 7
-a : unsigned int, linea 13
-b : unsigned int, linea 13
-c : unsigned int, linea 13
-d : unsigned int, linea 13
-e : const float, linea 14
-f : const float, linea 14
-i : int, linea 16
-acumulador : float, linea 63
+compartida: int, linea 7, columna 19
+a: unsigned int, linea 13, columna 18
+b: unsigned int, linea 13, columna 26
+c: unsigned int, linea 13, columna 48
+d: unsigned int, linea 13, columna 60
+e: const float, linea 14, columna 17
+f: const float, linea 14, columna 64
+i: int, linea 16, columna 13
+acumulador: float, linea 63, columna 11
 
 * Listado de funciones declaradas y definidas:
 imprimir: definicion, input: void, retorna: void, linea 1
-<<<<<<< HEAD
-potencia: declaracion, input: float base, unsigned long , retorna: float, linea 8
-incremento: declaracion, input: int y, retorna: int, linea 9
+potencia: declaracion, input: float base, unsigned long, retorna: float, linea 8
+incremento: definicion, input: int y, retorna: int, linea 43
 main: definicion, input: void, retorna: int, linea 12
 
 * Listado de errores semanticos:
 2:5: Funcion 'printf' sin declarar
-13:66: Operandos invalidos del operador binario * (tienen 'unsigned int' y 'char*')
+7:5: 'imprimir' redeclarado como un tipo diferente de simbolo
+Nota: la declaracion previa de 'imprimir' es de tipo 'void(void)': 1:6
+10:24: Declaracion inconsistente de la funcion 'incremento'
+Nota: la declaracion previa de 'incremento' es de tipo 'int(int)': 9:22
+13:30: Incompatibilidad de tipos al inicializar el tipo 'unsigned int' usando el tipo 'char*'
+13:57: Redeclaracion de 'c'
+Nota: la declaracion previa de 'c' es de tipo 'unsigned int': 13:48
+13:66: Operandos invalidos del operador binario * (tienen 'unsigned int' y 'char*'): 13:66
 14:21: Insuficientes argumentos para la funcion 'potencia'
 Nota: declarado aqui: 8:42
-14:48: Operandos invalidos del operador binario * (tienen 'error' y 'int')
+14:61: 'a' redeclarado con un tipo diferente
+Nota: la declaracion previa de 'a' es de tipo 'unsigned int': 13:18
+14:68: Incompatibilidad de tipos al inicializar el tipo 'float' usando el tipo 'void (*)(void)'
 19:17: Insuficientes argumentos para la funcion 'incremento'
 Nota: declarado aqui: 9:22
+29:13: Se requiere un valor-L modificable como operando izquierdo de la asignacion
+30:13: Asignacion de la variable de solo lectura 'e'
 31:20: Incompatibilidad de tipos al retornar el tipo 'void (*)(void)' pero se esperaba 'int'
 34:5: Insuficientes argumentos para la funcion 'incremento'
 Nota: declarado aqui: 9:22
-35:32: Operandos invalidos del operador binario * (tienen 'int' y 'void')
+35:32: Operandos invalidos del operador binario * (tienen 'int' y 'void'): 35:32
 35:5: Demasiados argumentos para la funcion 'potencia'
 Nota: declarado aqui: 8:42
-36:5: Demasiados argumentos para la funcion 'potencia'
+36:5: Insuficientes argumentos para la funcion 'potencia'
 Nota: declarado aqui: 8:42
 37:5: Insuficientes argumentos para la funcion 'potencia'
 Nota: declarado aqui: 8:42
@@ -38,46 +48,13 @@ Nota: declarado aqui: 8:42
 Nota: declarado aqui: 8:42
 39:9: No se ignora el valor de retorno void como deberia ser
 40:12: Incompatibilidad de tipos al retornar el tipo 'char*' pero se esperaba 'int'
+47:5: Redefinicion de la funcion 'incremento'
+Nota: definida aqui: 43:5
+62:8: Declaracion inconsistente de la funcion 'potencia'
+Nota: la declaracion previa de 'potencia' es de tipo 'float(float, unsigned long)': 8:42
 
 * Listado de errores sintacticos
-"": linea 26
-"": linea 47
-"": linea 54
-"            return ++x;": linea 55
-"": linea 56
-"            x += 2;": linea 57
-"": linea 58
-"    return x;": linea 59
-"": linea 60
-=======
-potencia: declaracion, input: float base, retorna: float, linea 9
-incremento: declaracion, input: int y, retorna: int, linea 10
-main: definicion, input: void, retorna: int, linea 14
-
-* Listado de errores semanticos:
-2:5: Funcion 'printf' sin declarar
-15:66: Operandos invalidos del operador binario * (tienen 'unsigned int' y 'char*')
-16:21: Insuficientes argumentos para la funcion 'potencia'
-Nota: declarado aqui: 9:42
-16:48: Operandos invalidos del operador binario * (tienen 'error' y 'int')
-21:17: Insuficientes argumentos para la funcion 'incremento'
-Nota: declarado aqui: 10:22
-38:5: Insuficientes argumentos para la funcion 'incremento'
-Nota: declarado aqui: 10:22
-39:32: Operandos invalidos del operador binario * (tienen 'int' y 'void')
-39:5: Demasiados argumentos para la funcion 'potencia'
-Nota: declarado aqui: 9:42
-40:5: Demasiados argumentos para la funcion 'potencia'
-Nota: declarado aqui: 9:42
-41:5: Insuficientes argumentos para la funcion 'potencia'
-Nota: declarado aqui: 9:42
-42:5: Insuficientes argumentos para la funcion 'potencia'
-Nota: declarado aqui: 9:42
-43:9: No se ignora el valor de retorno void como deberia ser
-
-* Listado de errores sintacticos
-"c=a": linea 30
->>>>>>> feature/implementacion-TS
+"c=a": linea 26
 
 * Listado de errores lexicos:
 @double: linea 30, columna 15

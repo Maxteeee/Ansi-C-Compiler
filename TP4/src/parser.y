@@ -13,6 +13,7 @@
 #include "../include/ts.h"
 #include "../include/errores_semanticos.h"
 #include "../include/validaciones_return.h"
+#include "../include/semantica/validaciones_asignacion.h"
 
    /* Declaración de la funcion yylex del analizador léxico, necesaria para que la funcion yyparse del analizador sintáctico pueda invocarla cada vez que solicite un nuevo token */
 extern int yylex(void);
@@ -150,21 +151,21 @@ exp
    | exp '+' exp { $$ = $1; free($3); }
    | exp '-' exp { $$ = $1; free($3); }
    | exp '*' exp 
-       {
-    
-        const char* rawIzq = $1;
-        const char* rawDer = $3;
+   {
+   
+      const char* rawIzq = $1;
+      const char* rawDer = $3;
 
-      
-        char* tipoIzq = strdup(TS_es_identificador(rawIzq) ? TS_buscar_tipo(rawIzq) : rawIzq);
-        char* tipoDer = strdup(TS_es_identificador(rawDer) ? TS_buscar_tipo(rawDer) : rawDer);
+   
+      char* tipoIzq = strdup(TS_es_identificador(rawIzq) ? TS_buscar_tipo(rawIzq) : rawIzq);
+      char* tipoDer = strdup(TS_es_identificador(rawDer) ? TS_buscar_tipo(rawDer) : rawDer);
 
-        char* tipoResultado = NULL;
+      char* tipoResultado = NULL;
 
-     
-         if (!TS_tipos_compatibles_para_mult(tipoIzq, tipoDer)) {
+   
+      if (!TS_tipos_compatibles_para_mult(tipoIzq, tipoDer)) {
          char* msg = malloc(256);
-         sprintf(msg, "Operandos invalidos del operador binario * (tienen '%s' y '%s')", tipoIzq, tipoDer);
+         sprintf(msg, "Operandos invalidos del operador binario * (tienen '%s' y '%s'): %d:%d", tipoIzq, tipoDer, @2.first_line, @2.first_column);
          agregar_error_semantico(@2.first_line, @2.first_column, msg, NULL);
          free(msg);
 
@@ -173,14 +174,14 @@ exp
          tipoResultado = strdup(tipoIzq);
       }
 
-        $$ = tipoResultado;
+      $$ = tipoResultado;
 
-  
-        free(tipoIzq);
-        free(tipoDer);
-        free($1);
-        free($3);
-    }
+
+      free(tipoIzq);
+      free(tipoDer);
+      free($1);
+      free($3);
+   }
    | exp '/' exp { $$ = $1; free($3); }
    | exp '<' exp { $$ = strdup("int"); free($1); free($3); }
    | exp '>' exp { $$ = strdup("int"); free($1); free($3); }
@@ -190,7 +191,11 @@ exp
    | exp NO_IGUALDAD exp { $$ = strdup("int"); free($1); free($3); }
    | exp AND exp { $$ = strdup("int"); free($1); free($3); }
    | exp OR exp { $$ = strdup("int"); free($1); free($3); }
-   | exp '=' exp { $$ = $1; free($3); }
+   | exp '=' exp  {
+      $$ = validar_asignacion_lvalue($1, $3, @1.first_line, @1.first_column);
+      free((void*)$1);
+      free((void*)$3);
+   }
    | exp ASIGNACION_SUMA exp { $$ = $1; free($3); }
    | exp ASIGNACION_RESTA exp { $$ = $1; free($3); }
    | exp ASIGNACION_MULT exp { $$ = $1; free($3); }
@@ -298,7 +303,7 @@ argument_list
 
 
 primary_exp
-   : CONST_NUM          { $$ = strdup("int"); }
+   : CONST_NUM { $$ = strdup("int");}
    | IDENTIFICADOR      { $$ = strdup($1); free($1); }
    | LITERAL_CADENA     { $$ = strdup("char*"); }
    | '(' exp ')'        { $$ = $2; }     
@@ -378,7 +383,11 @@ declarador
 
 asignacion_opt
    : { $$ = NULL; }
-   | '=' exp { $$ = $2; }
+   | '=' exp {
+    validar_asignacion_inicializacion(tipo_declaracion_actual ? tipo_declaracion_actual : "error", $2, @2.first_line, @2.first_column);
+    free((void*)$2);
+    $$ = NULL;
+   }
    ;
 
 /* ------------------ PROTOTIPOS DE FUNCIONES ------------------ */

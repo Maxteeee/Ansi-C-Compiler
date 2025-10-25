@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include "../include/ts.h"
 #include "../include/categorias/funciones.h"
 #include "../include/errores_semanticos.h"
@@ -188,10 +189,11 @@ void TS_imprimir_variables(FILE *out) {
     for (size_t i = 0; i < TS.longitud; i++) {
         UnidadSintactica *us = &TS.items[i];
         if (us->categoria == CAT_DECLARACION) {
-            fprintf(out, "%s : %s, linea %u\n",
+            fprintf(out, "%s: %s, linea %u, columna %u\n",
                     us->lexema ? us->lexema : "(sin nombre)",
                     us->tipoRetorno ? us->tipoRetorno : "(sin tipo)",
-                    us->ubicacion.linea);
+                    us->ubicacion.linea,
+                    us->ubicacion.columna);
             hay_variables = 1;
         }
     }
@@ -220,10 +222,17 @@ void TS_imprimir_funciones(FILE *out) {
                 fprintf(out, "void");
             } else {
                 for (uint32_t j = 0; j < us->cantidadParametros; j++) {
-                    const char* tj = (us->parametros[j].tipo) ? us->parametros[j].tipo : "(sin tipo)";
-                    const char* nj = (us->parametros[j].nombre) ? us->parametros[j].nombre : "(sin nombre)";
-                    fprintf(out, "%s %s", tj, nj);
-                    if (j + 1 < us->cantidadParametros) fprintf(out, ", ");
+                    fprintf(out, "%s", us->parametros[j].tipo ? us->parametros[j].tipo : "(sin tipo)");
+                    
+                    // Solo imprimir el nombre si existe y no está vacío
+                    if (us->parametros[j].nombre && us->parametros[j].nombre[0] != '\0') {
+                        fprintf(out, " %s", us->parametros[j].nombre);
+                    }
+                    
+                    // Imprimir coma solo si no es el último parámetro
+                    if (j + 1 < us->cantidadParametros) {
+                        fprintf(out, ", ");
+                    }
                 }
             }
 
@@ -258,8 +267,11 @@ char* TS_obtener_tipo_completo(const char* nombre) {
         if (!buffer || !params) { free(buffer); free(params); return NULL; }
         params[0] = '\0';
 
-        if (elem->cantidadParametros == 0 || !elem->parametros ||
-            (elem->parametros[0].tipo && strcmp(elem->parametros[0].tipo, "void") == 0)) {
+        // Primero verificamos cantidadParametros y elem->parametros antes de acceder a parametros[0]
+        if (elem->cantidadParametros == 0 || !elem->parametros) {
+            strcpy(params, "void");
+        } else if (elem->cantidadParametros > 0 && elem->parametros[0].tipo && 
+                   strcmp(elem->parametros[0].tipo, "void") == 0) {
             strcpy(params, "void");
         } else {
             for (uint32_t i = 0; i < elem->cantidadParametros; i++) {
