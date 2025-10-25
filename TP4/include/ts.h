@@ -18,7 +18,8 @@ typedef enum {
 
 typedef struct {
     char* tipo;     
-    char*  nombre;     
+    char*  nombre;
+    Ubicacion ubicacion;
 } ElementoEntrada;
 
 typedef struct {
