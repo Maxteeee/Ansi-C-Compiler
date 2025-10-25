@@ -42,6 +42,13 @@ char* validar_asignacion_lvalue(const char* izq, const char* der, unsigned int l
         agregar_error_semantico(linea, columna, msg, NULL);
     }
 
+    // Verificar si se intenta asignar un valor void
+    if (der && strcmp(der, "void") == 0) {
+        agregar_error_semantico(linea, columna,
+            "No se ignora el valor de retorno void como deberia ser", NULL);
+        return strdup("error");
+    }
+
     return simbolo->tipoRetorno ? strdup(simbolo->tipoRetorno) : strdup("error");
 }
 

@@ -58,10 +58,14 @@ static void reportar_error_con_nota(
 
 static void reportar_error_redefinicion_func(const UnidadSintactica* nueva, const UnidadSintactica* previa) {
     char msg[256];
-    snprintf(msg, sizeof msg, "Redefinicion de la funcion '%s'", nueva->lexema);
+    snprintf(msg, sizeof msg, "Redefinicion de '%s'", nueva->lexema);
+    
+    char firma_prev[256] = {0};
+    ts_firma_func_to_str(previa, firma_prev, sizeof firma_prev);
     
     char nota[256];
-    snprintf(nota, sizeof nota, "definida aqui: %u:%u",
+    snprintf(nota, sizeof nota, "la definicion previa de '%s' es de tipo '%s': %u:%u",
+             previa->lexema, firma_prev,
              previa->ubicacion.linea, previa->ubicacion.columna);
     
     agregar_error_semantico(nueva->ubicacion.linea, nueva->ubicacion.columna, msg, nota);
@@ -117,9 +121,11 @@ void TS_insertar(UnidadSintactica us) {
         // CASO 3: Redeclaración de variable (tipo diferente)
         if (ex_es_var && us_es_var && !ts_str_eq(existente->tipoRetorno, us.tipoRetorno)) {
             char msg[256];
-            snprintf(msg, sizeof msg, "'%s' redeclarado con un tipo diferente", us.lexema);
-            const char* tipo = existente->tipoRetorno ? existente->tipoRetorno : "(sin tipo)";
-            reportar_error_con_nota(msg, &us, existente, tipo);
+            const char* tipo_nuevo = us.tipoRetorno ? us.tipoRetorno : "(sin tipo)";
+            snprintf(msg, sizeof msg, "conflicto de tipos para '%s'; la ultima es de tipo '%s'", 
+                     us.lexema, tipo_nuevo);
+            const char* tipo_previo = existente->tipoRetorno ? existente->tipoRetorno : "(sin tipo)";
+            reportar_error_con_nota(msg, &us, existente, tipo_previo);
             return;
         }
 
@@ -147,9 +153,13 @@ void TS_insertar(UnidadSintactica us) {
 
             if (!ts_firmas_iguales(existente, &us)) {
                 char firma_prev[256] = {0};
+                char firma_nueva[256] = {0};
                 ts_firma_func_to_str(existente, firma_prev, sizeof firma_prev);
+                ts_firma_func_to_str(&us, firma_nueva, sizeof firma_nueva);
+                
                 char msg[256];
-                snprintf(msg, sizeof msg, "Declaracion inconsistente de la funcion '%s'", us.lexema);
+                snprintf(msg, sizeof msg, "conflicto de tipos para '%s'; la ultima es de tipo '%s'",
+                         us.lexema, firma_nueva);
                 reportar_error_con_nota(msg, &us, existente, firma_prev);
                 return;
             }
@@ -340,9 +350,17 @@ int TS_tipos_compatibles(const char* tipo1, const char* tipo2) {
     if (!tipo1 || !tipo2) return 0;
     if (strcmp(tipo1, tipo2) == 0) return 1;
 
+    // Conversiones implícitas válidas para argumentos de función
     if (strcmp(tipo1, "int") == 0 && strcmp(tipo2, "long") == 0) return 1;
+    if (strcmp(tipo1, "int") == 0 && strcmp(tipo2, "unsigned long") == 0) return 1;
     if (strcmp(tipo1, "float") == 0 && strcmp(tipo2, "double") == 0) return 1;
     if (strcmp(tipo1, "unsigned int") == 0 && strcmp(tipo2, "int") == 0) return 1;
+    if (strcmp(tipo1, "unsigned int") == 0 && strcmp(tipo2, "float") == 0) return 1;
+    if (strcmp(tipo1, "unsigned int") == 0 && strcmp(tipo2, "unsigned long") == 0) return 1;
+    if (strcmp(tipo1, "float") == 0 && strcmp(tipo2, "unsigned long") == 0) return 1;
+    if (strcmp(tipo1, "const float") == 0 && strcmp(tipo2, "unsigned long") == 0) return 1;
+    if (strcmp(tipo1, "const float") == 0 && strcmp(tipo2, "float") == 0) return 1;
+    if (strcmp(tipo1, "int") == 0 && strcmp(tipo2, "float") == 0) return 1;
 
     return 0;
 }

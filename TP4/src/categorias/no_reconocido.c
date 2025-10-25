@@ -17,7 +17,7 @@ UnidadSintactica US_crear_no_reconocido(uint32_t tipo, char* lexema, Ubicacion u
 }
 
 void imprimir_no_reconocidos(FILE *out) {
-    fprintf(out, "* Listado de errores sintacticos\n");
+    fprintf(out, "* Listado de errores sintacticos:\n");
     
     int hay_errores_sintacticos = 0;
     for (size_t i = 0; i < lista_no_reconocidos.longitud; i++) {
