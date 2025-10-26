@@ -346,9 +346,9 @@ declarador
 asignacion_opt
    : { $$ = NULL; }
    | '=' exp {
-    validar_asignacion_inicializacion(tipo_declaracion_actual ? tipo_declaracion_actual : "error", $2, @2.first_line, @2.first_column);
-    free((void*)$2);
-    $$ = NULL;
+      validar_asignacion_inicializacion(tipo_declaracion_actual ? tipo_declaracion_actual : "error", $2, @2.first_line, @2.first_column);
+      free((void*)$2);
+      $$ = NULL;
    }
    ;
 
@@ -441,7 +441,6 @@ sentencia
 sentencia_expr 
    : exp ';' 
    | exp '\n' {
-      /* Error recovery: missing semicolon */
       UnidadSintactica us = US_crear_no_reconocido(NO_REC_SINTAXIS,
           buffer_error ? strdup(buffer_error) : strdup(""),
           (Ubicacion){ @1.first_line, @1.first_column });

@@ -18,12 +18,18 @@ size_t buffer_cap = 0;
 
 void append_to_buffer(const char* texto) {
     size_t len = strlen(texto);
-    if (buffer_len + len + 1 >= buffer_cap) {
-        buffer_cap = (buffer_cap + len + 1) + 1;
+    
+    if (buffer_len + len + 2 >= buffer_cap) { 
+        buffer_cap = (buffer_cap + len + 2) + 1;
         buffer_error = realloc(buffer_error, buffer_cap);
     }
+
+    if (buffer_len > 0 && buffer_error[buffer_len - 1] != ' ')
+        buffer_error[buffer_len++] = ' ';
+
     memcpy(buffer_error + buffer_len, texto, len);
     buffer_len += len;
+
     buffer_error[buffer_len] = '\0';
 }
 
