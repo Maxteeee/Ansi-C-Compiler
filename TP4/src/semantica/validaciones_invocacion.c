@@ -122,9 +122,6 @@ char* validar_invocacion_funcion(const char* nombreFuncion, ElementoEntrada* arg
         return error_no_es_funcion(simbolo, first_line, first_column);
     }
 
-    /* if (simbolo->cantidadParametros < 0)
-        simbolo->cantidadParametros = 0; */
-
     // Caso 6: valor de retorno void no ignorado
     if (simbolo->tipoRetorno && strcmp(simbolo->tipoRetorno, "void") == 0) {
         return error_no_ignora_void(simbolo, first_line, first_column);
@@ -141,6 +138,7 @@ char* validar_invocacion_funcion(const char* nombreFuncion, ElementoEntrada* arg
 
     // Caso 5: verificar tipos de argumentos
     for (int i = 0; i < cantidadArgs; i++) {
+
         const char* tipoParametro = simbolo->parametros[i].tipo;
         char* tipoArg = TS_es_identificador(args[i].nombre)
             ? TS_obtener_tipo_completo(args[i].nombre)
