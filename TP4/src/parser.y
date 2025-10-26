@@ -12,7 +12,7 @@
 #include "../include/categorias/no_reconocido.h"
 #include "../include/ts.h"
 #include "../include/errores_semanticos.h"
-#include "../include/validaciones_return.h"
+#include "../include/semantica/validaciones_return.h"
 #include "../include/semantica/validaciones_asignacion.h"
 #include "../include/semantica/validaciones_invocacion.h"
 

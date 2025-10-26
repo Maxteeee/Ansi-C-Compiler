@@ -1,24 +1,21 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../include/semantica/validaciones_invocacion.h"
-#include "../include/ts.h"
-#include "../include/errores_semanticos.h"
-#include "../include/utils.h"
+#include "../../include/semantica/validaciones_invocacion.h"
+#include "../../include/ts.h"
+#include "../../include/errores_semanticos.h"
+#include "../../include/utils.h"
 
 extern ListaUnidadSintactica TS;
 
 static int tipos_compatibles(const char* esperado, const char* real) {
     if (!esperado || !real) return 0;
 
-    // 🔹 Quitar "const " si aparece al principio
     if (strncmp(esperado, "const ", 6) == 0) esperado += 6;
     if (strncmp(real, "const ", 6) == 0) real += 6;
 
-    // Si son exactamente iguales → compatibles
     if (strcmp(esperado, real) == 0) return 1;
 
-    // 🔹 Si ambos son numéricos (int, float, double, unsigned, long, etc.)
     const char* numericos[] = {
         "int", "unsigned int", "long", "unsigned long",
         "short", "unsigned short",
@@ -31,10 +28,8 @@ static int tipos_compatibles(const char* esperado, const char* real) {
         if (strcmp(real, numericos[i]) == 0) es_num_real = 1;
     }
 
-    // 🔹 Si ambos son numéricos → compatibles
     if (es_num_esp && es_num_real) return 1;
 
-    // 🔹 Tipos de puntero (ej: int* vs char*) → deben coincidir literalmente
     if (strchr(esperado, '*') || strchr(real, '*'))
         return strcmp(esperado, real) == 0;
 
@@ -116,15 +111,11 @@ char* validar_invocacion_funcion(const char* nombreFuncion, ElementoEntrada* arg
     }
 
     // Caso 2: el identificador no es una función
-    if ((simbolo->categoria != CAT_DEFINICION_EXTERNA &&
-        simbolo->categoria != CAT_DECLARACION) ||
-        simbolo->cantidadParametros == 0) {
-        return error_no_es_funcion(simbolo, first_line, first_column);
-    }
-
-    // Caso 6: valor de retorno void no ignorado
-    if (simbolo->tipoRetorno && strcmp(simbolo->tipoRetorno, "void") == 0) {
-        return error_no_ignora_void(simbolo, first_line, first_column);
+    if (simbolo->categoria != CAT_DEFINICION_EXTERNA) {
+        if (simbolo->categoria == CAT_DECLARACION && simbolo->cantidadParametros > 0) {
+        } else {
+            return error_no_es_funcion(simbolo, first_line, first_column);
+        }
     }
 
     // Caso 3 y 4: cantidad de argumentos
