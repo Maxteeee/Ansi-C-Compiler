@@ -45,7 +45,7 @@ extern FILE* yyin;
 
 
    /* Para requirle a Bison que describa más detalladamente los mensajes de error al invocar a yyerror */
-%define parse.error verbose
+%error-verbose
    /* Nota: esta directiva es para Bison 2.x. En Bison v3.0+, se reemplazó por: %define parse.error verbose */
 
 
@@ -157,23 +157,29 @@ exp
       const char* rawIzq = $1;
       const char* rawDer = $3;
 
-   
       char* tipoIzq = strdup(TS_es_identificador(rawIzq) ? TS_buscar_tipo(rawIzq) : rawIzq);
       char* tipoDer = strdup(TS_es_identificador(rawDer) ? TS_buscar_tipo(rawDer) : rawDer);
 
       char* tipoResultado = NULL;
 
-   
       if (!TS_tipos_compatibles_para_mult(tipoIzq, tipoDer)) {
-      char* msg = malloc(256);
-      sprintf(msg, "Operandos invalidos del operador binario * (tienen '%s' y '%s')", tipoIzq, tipoDer);
-      agregar_error_semantico(@2.first_line, @2.first_column, msg, NULL);
-      free(msg);
+         // Para el mensaje de error, obtener el tipo completo si es una función
+         char* msgTipoIzq = TS_es_identificador(rawIzq) ? TS_obtener_tipo_completo(rawIzq) : NULL;
+         char* msgTipoDer = TS_es_identificador(rawDer) ? TS_obtener_tipo_completo(rawDer) : NULL;
+         
+         char* msg = malloc(256);
+         sprintf(msg, "Operandos invalidos del operador binario * (tienen '%s' y '%s')", 
+                 msgTipoIzq ? msgTipoIzq : tipoIzq, 
+                 msgTipoDer ? msgTipoDer : tipoDer);
+         agregar_error_semantico(@2.first_line, @2.first_column, msg, NULL);
+         free(msg);
+         if (msgTipoIzq) free(msgTipoIzq);
+         if (msgTipoDer) free(msgTipoDer);
 
-      tipoResultado = strdup("error");
-   } else {
-      tipoResultado = strdup(tipoIzq);
-   }
+         tipoResultado = strdup("error");
+      } else {
+         tipoResultado = strdup(tipoIzq);
+      }
 
       $$ = tipoResultado;
 
@@ -193,7 +199,7 @@ exp
    | exp AND exp { $$ = strdup("int"); free($1); free($3); }
    | exp OR exp { $$ = strdup("int"); free($1); free($3); }
    | exp '=' exp  {
-      $$ = validar_asignacion_lvalue($1, $3, @1.first_line, @1.first_column);
+      $$ = validar_asignacion_lvalue($1, $3, @2.first_line, @2.first_column);
       free((void*)$1);
       free((void*)$3);
    }
@@ -210,32 +216,47 @@ exp
 
 
 argument_list_opt
-   : { $$ = NULL; }
+   : { 
+      // Lista vacía: crear array con solo el terminador
+      ElementoEntrada* lista = malloc(sizeof(ElementoEntrada));
+      lista[0].nombre = NULL;
+      lista[0].tipo = NULL;
+      $$ = lista;
+   }
    | argument_list { $$ = $1; }
    ;
 
 
 argument_list
    : exp {
-      ElementoEntrada* arr = malloc(2 * sizeof(ElementoEntrada));
-      arr[0].tipo = $1;  
-      arr[0].nombre = strdup(""); 
-      arr[1].tipo = NULL;
-      arr[1].nombre = NULL;
-      $$ = arr;
-     }
+      // Primer argumento: crear array con 2 elementos (argumento + terminador)
+      ElementoEntrada* lista = malloc(2 * sizeof(ElementoEntrada));
+      const char* tipoArg = TS_es_identificador($1) ? TS_buscar_tipo($1) : $1;
+      lista[0].tipo = tipoArg ? strdup(tipoArg) : strdup("error");
+      lista[0].nombre = strdup($1);
+      lista[0].ubicacion = (Ubicacion){@1.first_line, @1.first_column};
+      lista[1].nombre = NULL;
+      lista[1].tipo = NULL;
+      $$ = lista;
+      free((void*)$1);
+   }
    | argument_list ',' exp {
-      ElementoEntrada* arr = (ElementoEntrada*) $1;
+      // Agregar argumento: contar elementos actuales y expandir
+      ElementoEntrada* lista_actual = (ElementoEntrada*)$1;
       int count = 0;
-      while (arr[count].nombre != NULL) count++;
-
-      arr = realloc(arr, (count + 2) * sizeof(ElementoEntrada));
-      arr[count].tipo = $3;
-      arr[count].nombre = strdup("");
-      arr[count + 1].tipo = NULL;
-      arr[count + 1].nombre = NULL;
-      $$ = arr;
-     }
+      while (lista_actual[count].nombre != NULL) count++;
+      
+      // Realocar para agregar nuevo elemento + terminador
+      ElementoEntrada* nueva_lista = realloc(lista_actual, (count + 2) * sizeof(ElementoEntrada));
+      const char* tipoArg = TS_es_identificador($3) ? TS_buscar_tipo($3) : $3;
+      nueva_lista[count].tipo = tipoArg ? strdup(tipoArg) : strdup("error");
+      nueva_lista[count].nombre = strdup($3);
+      nueva_lista[count].ubicacion = (Ubicacion){@3.first_line, @3.first_column};
+      nueva_lista[count + 1].nombre = NULL;
+      nueva_lista[count + 1].tipo = NULL;
+      $$ = nueva_lista;
+      free((void*)$3);
+   }
    ;
 
 
@@ -337,7 +358,7 @@ prototipo_funcion
       }
       UnidadSintactica us = US_crear_funcion(
          $2, FUNC_PROTOTIPO, $1, params, cantidad,
-         (Ubicacion){ yylloc.first_line, yylloc.first_column }
+         (Ubicacion){ @2.first_line, @2.first_column }
       );
       TS_insertar(us);
       free($1);
@@ -358,6 +379,7 @@ parametro
        ElementoEntrada* arr = malloc(2 * sizeof(ElementoEntrada));
        arr[0].tipo = strdup($1);
        arr[0].nombre = strdup($2);
+       arr[0].ubicacion = (Ubicacion){@2.first_line, @2.first_column};
        arr[1].tipo = NULL;
        arr[1].nombre = NULL;
        $$ = (void*) arr;
@@ -368,6 +390,7 @@ parametro
        ElementoEntrada* arr = malloc(2 * sizeof(ElementoEntrada));
        arr[0].tipo = strdup($1);
        arr[0].nombre = strdup("");
+       arr[0].ubicacion = (Ubicacion){@1.first_line, @1.first_column};
        arr[1].tipo = NULL;
        arr[1].nombre = NULL;
        $$ = (void*) arr;

@@ -20,3 +20,21 @@ ElementoEntrada EE_crear_elemento_entrada(char* tipo, char*  nombre) {
     return ee;
 }
 
+// Función para comparar si dos funciones tienen tipos compatibles
+int funciones_tipos_compatibles(const UnidadSintactica* f1, const UnidadSintactica* f2) {
+    // Comparar tipo de retorno
+    if (f1->tipoRetorno == NULL || f2->tipoRetorno == NULL) return 0;
+    if (strcmp(f1->tipoRetorno, f2->tipoRetorno) != 0) return 0;
+    
+    // Comparar cantidad de parámetros
+    if (f1->cantidadParametros != f2->cantidadParametros) return 0;
+    
+    // Comparar tipo de cada parámetro
+    for (uint32_t i = 0; i < f1->cantidadParametros; i++) {
+        if (f1->parametros[i].tipo == NULL || f2->parametros[i].tipo == NULL) return 0;
+        if (strcmp(f1->parametros[i].tipo, f2->parametros[i].tipo) != 0) return 0;
+    }
+    
+    return 1; // Son compatibles
+}
+
