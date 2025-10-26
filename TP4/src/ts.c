@@ -365,6 +365,7 @@ int TS_tipos_compatibles(const char* tipo1, const char* tipo2) {
     return 0;
 }
 
+
 int TS_tipos_compatibles_para_mult(const char* tipo1, const char* tipo2) {
     if (!tipo1 || !tipo2) return 0;
 

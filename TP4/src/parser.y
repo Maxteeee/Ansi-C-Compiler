@@ -12,8 +12,9 @@
 #include "../include/categorias/no_reconocido.h"
 #include "../include/ts.h"
 #include "../include/errores_semanticos.h"
-#include "../include/validaciones_return.h"
+#include "../include/semantica/validaciones_return.h"
 #include "../include/semantica/validaciones_asignacion.h"
+#include "../include/semantica/validaciones_invocacion.h"
 
    /* Declaración de la funcion yylex del analizador léxico, necesaria para que la funcion yyparse del analizador sintáctico pueda invocarla cada vez que solicite un nuevo token */
 extern int yylex(void);
@@ -207,101 +208,9 @@ exp
    | exp ASIGNACION_MULT exp { $$ = $1; free($3); }
    | exp ASIGNACION_DIV exp { $$ = $1; free($3); }
    | exp '(' argument_list_opt ')' {
-      const char* nombreFuncion = $1;
-      ElementoEntrada* args = (ElementoEntrada*)$3;
-      int cantidadArgs = 0;
-
-      if (args != NULL) {
-         while (args[cantidadArgs].nombre != NULL)
-               cantidadArgs++;
-      }
-
-      UnidadSintactica* simbolo = TS_buscar(nombreFuncion);
-
-      if (!simbolo) {
-         // Caso 1: función no declarada
-         char* msg = malloc(256);
-         sprintf(msg, "Funcion '%s' sin declarar", nombreFuncion);
-         agregar_error_semantico(@1.first_line, @1.first_column, msg, NULL);
-         free(msg);
-         $$ = simbolo && simbolo->tipoRetorno ? strdup(simbolo->tipoRetorno) : strdup("error");
-      } else if (simbolo->categoria != CAT_DEFINICION_EXTERNA &&
-                  simbolo->categoria != CAT_DECLARACION) {
-         // Caso 2: el identificador no es una función
-         char* nota = malloc(64);
-         sprintf(nota, "declarado aqui: %d:%d", simbolo->ubicacion.linea, simbolo->ubicacion.columna);
-         char* msg = malloc(256);
-         sprintf(msg, "El objeto invocado '%s' no es una funcion", nombreFuncion);
-         agregar_error_semantico(@1.first_line, @1.first_column, msg, nota);
-         free(msg);
-         free(nota);
-         $$ = simbolo && simbolo->tipoRetorno ? strdup(simbolo->tipoRetorno) : strdup("error");
-      } else {
-         if (cantidadArgs < simbolo->cantidadParametros) {
-               // Caso 3: insuficientes argumentos
-               char* nota = malloc(64);
-               sprintf(nota, "declarado aqui: %d:%d", simbolo->ubicacion.linea, simbolo->ubicacion.columna);
-               char* msg = malloc(256);
-               sprintf(msg, "Insuficientes argumentos para la funcion '%s'", nombreFuncion);
-               agregar_error_semantico(@1.first_line, @1.first_column, msg, nota);
-               free(msg);
-               free(nota);
-               $$ = simbolo && simbolo->tipoRetorno ? strdup(simbolo->tipoRetorno) : strdup("error");
-         } 
-         else if (cantidadArgs > simbolo->cantidadParametros) {
-               // Caso 4: demasiados argumentos
-               char* nota = malloc(64);
-               sprintf(nota, "declarado aqui: %d:%d", simbolo->ubicacion.linea, simbolo->ubicacion.columna);
-               char* msg = malloc(256);
-               sprintf(msg, "Demasiados argumentos para la funcion '%s'", nombreFuncion);
-               agregar_error_semantico(@1.first_line, @1.first_column, msg, nota);
-               free(msg);
-               free(nota);
-               $$ = simbolo && simbolo->tipoRetorno ? strdup(simbolo->tipoRetorno) : strdup("error");
-         } 
-         else {
-            // Caso 5: verificar tipos de argumentos
-            for (int i = 0; i < cantidadArgs; i++) {
-               const char* tipoParametro = simbolo->parametros[i].tipo;
-               char* tipoArg = NULL;
-               int es_tipo_completo = 0;
-               
-               if (TS_es_identificador(args[i].nombre)) {
-                  UnidadSintactica* us = TS_buscar(args[i].nombre);
-                  if (us && us->categoria == CAT_DEFINICION_EXTERNA) {
-                     // Es una función: usar tipo completo (firma)
-                     tipoArg = TS_obtener_tipo_completo(args[i].nombre);
-                     es_tipo_completo = 1;
-                  } else {
-                     // Es una variable: usar tipo simple
-                     tipoArg = (char*)TS_buscar_tipo(args[i].nombre);
-                  }
-               } else {
-                  tipoArg = (char*)args[i].tipo;
-               }
-
-               if (tipoParametro && tipoArg && !TS_tipos_compatibles(tipoArg, tipoParametro)) {
-                  char* nota = malloc(128);
-                  sprintf(nota,
-                        "se esperaba '%s' pero el argumento es de tipo '%s': %d:%d",
-                        tipoParametro, tipoArg,
-                        simbolo->parametros[i].ubicacion.linea, 
-                        simbolo->parametros[i].ubicacion.columna);
-                  char* msg = malloc(256);
-                  sprintf(msg, "Incompatibilidad de tipos para el argumento %d de '%s'",
-                        i + 1, nombreFuncion);
-                  agregar_error_semantico(args[i].ubicacion.linea, args[i].ubicacion.columna, msg, nota);
-                  free(msg);
-                  free(nota);
-               }
-               
-               if (es_tipo_completo && tipoArg) free(tipoArg);
-            }
-            // Asignar el tipo de retorno de la función
-            $$ = simbolo && simbolo->tipoRetorno ? strdup(simbolo->tipoRetorno) : strdup("error");
-         }
-      }
+      $$ = validar_invocacion_funcion($1, (ElementoEntrada*)$3, @1.first_line, @1.first_column, @3.first_line, @3.first_column);
       free($1);
+      free($3);
    }
    ;
 
@@ -322,8 +231,10 @@ argument_list
    : exp {
       // Primer argumento: crear array con 2 elementos (argumento + terminador)
       ElementoEntrada* lista = malloc(2 * sizeof(ElementoEntrada));
-      const char* tipoArg = TS_es_identificador($1) ? TS_buscar_tipo($1) : $1;
-      lista[0].tipo = tipoArg ? strdup(tipoArg) : strdup("error");
+      
+      char* tipoArg = validar_identificador_argumento($1, @1.first_line, @1.first_column);
+      
+      lista[0].tipo = tipoArg;
       lista[0].nombre = strdup($1);
       lista[0].ubicacion = (Ubicacion){@1.first_line, @1.first_column};
       lista[1].nombre = NULL;
@@ -339,8 +250,10 @@ argument_list
       
       // Realocar para agregar nuevo elemento + terminador
       ElementoEntrada* nueva_lista = realloc(lista_actual, (count + 2) * sizeof(ElementoEntrada));
-      const char* tipoArg = TS_es_identificador($3) ? TS_buscar_tipo($3) : $3;
-      nueva_lista[count].tipo = tipoArg ? strdup(tipoArg) : strdup("error");
+      
+      char* tipoArg = validar_identificador_argumento($3, @3.first_line, @3.first_column);
+      
+      nueva_lista[count].tipo = tipoArg;
       nueva_lista[count].nombre = strdup($3);
       nueva_lista[count].ubicacion = (Ubicacion){@3.first_line, @3.first_column};
       nueva_lista[count + 1].nombre = NULL;
