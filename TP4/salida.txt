@@ -29,7 +29,7 @@ Nota: la declaracion previa de 'c' es de tipo 'unsigned int': 13:48
 14:61: conflicto de tipos para 'a'; la ultima es de tipo 'const float'
 Nota: la declaracion previa de 'a' es de tipo 'unsigned int': 13:18
 14:68: Incompatibilidad de tipos al inicializar el tipo 'float' usando el tipo 'void (*)(void)'
-17:9: Demasiados argumentos para la funcion 'f'
+17:9: El objeto invocado 'f' no es una funcion o un puntero a una funcion
 Nota: declarado aqui: 14:64
 29:15: Se requiere un valor-L modificable como operando izquierdo de la asignacion
 30:23: Asignacion de la variable de solo lectura 'e'
@@ -43,7 +43,9 @@ Nota: declarado aqui: 8:7
 Nota: se esperaba 'float' pero el argumento es de tipo 'char*': 8:22
 38:20: Incompatibilidad de tipos para el argumento 2 de 'potencia'
 Nota: se esperaba 'unsigned long' pero el argumento es de tipo 'int (*)(int)': 8:28
-39:9: No se ignora el valor de retorno void como deberia ser
+39:9: El objeto invocado 'imprimir' no es una funcion o un puntero a una funcion
+Nota: declarado aqui: 1:6
+39:7: No se ignora el valor de retorno void como deberia ser
 40:12: Incompatibilidad de tipos al retornar el tipo 'char*' pero se esperaba 'int'
 47:5: Redefinicion de 'incremento'
 Nota: la definicion previa de 'incremento' es de tipo 'int(int)': 43:5
