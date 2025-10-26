@@ -8,6 +8,43 @@
 
 extern ListaUnidadSintactica TS;
 
+static int es_identificador_valido(const char* str) {
+    if (!str) return 0;
+    
+    // Verificar si es un tipo básico
+    const char* tipos_basicos[] = {"int", "float", "double", "char", "void", "unsigned", "long", "short", "const", "error", NULL};
+    for (int i = 0; tipos_basicos[i]; i++) {
+        if (strcmp(str, tipos_basicos[i]) == 0) {
+            return 0;
+        }
+    }
+    
+    // Verificar si contiene '*' (tipo puntero) o espacios (tipo compuesto)
+    if (strstr(str, "*") != NULL || strstr(str, " ") != NULL) {
+        return 0;
+    }
+    
+    return 1;
+}
+
+char* validar_identificador_argumento(const char* nombre, int linea, int columna) {
+    if (!es_identificador_valido(nombre)) {
+        return strdup(nombre); // Es un tipo, devolverlo tal como está
+    }
+    
+    const char* tipo = TS_buscar_tipo(nombre);
+    if (!tipo) {
+        // Identificador no declarado
+        char* msg = malloc(256);
+        sprintf(msg, "'%s' sin declarar", nombre);
+        agregar_error_semantico(linea, columna, msg, NULL);
+        free(msg);
+        return strdup("error");
+    }
+    
+    return strdup(tipo);
+}
+
 static int tipos_compatibles(const char* esperado, const char* real) {
     if (!esperado || !real) return 0;
 
