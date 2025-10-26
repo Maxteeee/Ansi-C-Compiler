@@ -24,6 +24,38 @@ int TS_es_funcion(const char* nombre) {
     return 0;
 }
 
+static int tipos_compatibles(const char* esperado, const char* real) {
+    if (!esperado || !real) return 0;
+
+    // 🔹 Quitar "const " si aparece al principio
+    if (strncmp(esperado, "const ", 6) == 0) esperado += 6;
+    if (strncmp(real, "const ", 6) == 0) real += 6;
+
+    // Si son exactamente iguales → compatibles
+    if (strcmp(esperado, real) == 0) return 1;
+
+    // 🔹 Si ambos son numéricos (int, float, double, unsigned, long, etc.)
+    const char* numericos[] = {
+        "int", "unsigned int", "long", "unsigned long",
+        "short", "unsigned short",
+        "float", "double", NULL
+    };
+
+    int es_num_esp = 0, es_num_real = 0;
+    for (int i = 0; numericos[i]; i++) {
+        if (strcmp(esperado, numericos[i]) == 0) es_num_esp = 1;
+        if (strcmp(real, numericos[i]) == 0) es_num_real = 1;
+    }
+
+    // 🔹 Si ambos son numéricos → compatibles
+    if (es_num_esp && es_num_real) return 1;
+
+    // 🔹 Tipos de puntero (ej: int* vs char*) → deben coincidir literalmente
+    if (strchr(esperado, '*') || strchr(real, '*'))
+        return strcmp(esperado, real) == 0;
+
+    return 0;
+}
 
 static char* error_funcion_no_declarada(const char* nombre, int line, int col) {
     char* msg = malloc(256);
@@ -66,16 +98,21 @@ static char* error_demasiados_argumentos(const UnidadSintactica* us, int line, i
     return strdup(us->tipoRetorno ? us->tipoRetorno : "error");
 }
 
-static char* error_incompatibilidad_argumentos(const UnidadSintactica* us, int i, const char* tipoEsperado, const char* tipoReal) {
-    char* msg = malloc(256);
-    char* nota = malloc(256);
+static char* error_incompatibilidad_argumentos(
+    const UnidadSintactica* us,
+    int i,
+    const char* tipoEsperado,
+    const char* tipoReal,
+    Ubicacion ubicArg,
+    Ubicacion ubicParam
+) {
+    char msg[256];
+    char nota[256];
     sprintf(msg, "Incompatibilidad de tipos para el argumento %d de '%s'", i + 1, us->lexema);
     sprintf(nota, "se esperaba '%s' pero el argumento es de tipo '%s': %d:%d",
-            tipoEsperado, tipoReal, us->ubicacion.linea, us->ubicacion.columna);
-    agregar_error_semantico(us->ubicacion.linea, us->ubicacion.columna, msg, nota);
-    free(msg);
-    free(nota);
-    return strdup(us->tipoRetorno ? us->tipoRetorno : "error");
+            tipoEsperado, tipoReal, ubicParam.linea, ubicParam.columna);
+    agregar_error_semantico(ubicArg.linea, ubicArg.columna, msg, nota);
+    return NULL; 
 }
 
 static char* error_no_ignora_void(const UnidadSintactica* us, int line, int col) {
@@ -86,6 +123,7 @@ static char* error_no_ignora_void(const UnidadSintactica* us, int line, int col)
 }
 
 char* validar_invocacion_funcion(const char* nombreFuncion, ElementoEntrada* args, int first_line, int first_column, int arg_line, int arg_column) {
+    
     int cantidadArgs = 0;
     if (args != NULL) {
         while (args[cantidadArgs].nombre != NULL) cantidadArgs++;
@@ -116,12 +154,22 @@ char* validar_invocacion_funcion(const char* nombreFuncion, ElementoEntrada* arg
     // Caso 5: verificar tipos de argumentos
     for (int i = 0; i < cantidadArgs; i++) {
         const char* tipoParametro = simbolo->parametros[i].tipo;
-        const char* tipoArg = TS_es_identificador(args[i].nombre)
-            ? TS_buscar_tipo(args[i].nombre)
-            : args[i].tipo;
+        char* tipoArg = TS_es_identificador(args[i].nombre)
+            ? TS_obtener_tipo_completo(args[i].nombre)
+            : strdup(args[i].tipo ? args[i].tipo : "(sin tipo)");
 
-        if (tipoParametro && tipoArg && strcmp(tipoParametro, tipoArg) != 0)
-            return error_incompatibilidad_argumentos(simbolo, i, tipoParametro, tipoArg);
+        if (tipoParametro && tipoArg && !tipos_compatibles(tipoParametro, tipoArg)) {
+            error_incompatibilidad_argumentos(
+                simbolo,
+                i,
+                tipoParametro,
+                tipoArg,
+                args[i].ubicacion,
+                simbolo->parametros[i].ubicacion
+            );
+        }
+
+        free(tipoArg);
     }
 
     return strdup(simbolo->tipoRetorno ? simbolo->tipoRetorno : "int");

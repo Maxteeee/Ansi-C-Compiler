@@ -38,11 +38,11 @@ Nota: declarado aqui: 14:64
 Nota: declarado aqui: 9:5
 35:32: Operandos invalidos del operador binario * (tienen 'int' y 'void (*)(void)')
 35:5: Demasiados argumentos para la funcion 'potencia'
-Nota: declarado aqui: 8:42
-8:42: Incompatibilidad de tipos para el argumento 1 de 'potencia'
-Nota: se esperaba 'float' pero el argumento es de tipo 'unsigned int': 8:42
-8:42: Incompatibilidad de tipos para el argumento 1 de 'potencia'
-Nota: se esperaba 'float' pero el argumento es de tipo 'char*': 8:42
+Nota: declarado aqui: 8:7
+38:14: Incompatibilidad de tipos para el argumento 1 de 'potencia'
+Nota: se esperaba 'float' pero el argumento es de tipo 'char*': 8:22
+38:20: Incompatibilidad de tipos para el argumento 2 de 'potencia'
+Nota: se esperaba 'unsigned long' pero el argumento es de tipo 'int (*)(int)': 8:28
 39:9: No se ignora el valor de retorno void como deberia ser
 40:12: Incompatibilidad de tipos al retornar el tipo 'char*' pero se esperaba 'int'
 47:5: Redefinicion de 'incremento'
