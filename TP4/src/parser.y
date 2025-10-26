@@ -231,8 +231,10 @@ argument_list
    : exp {
       // Primer argumento: crear array con 2 elementos (argumento + terminador)
       ElementoEntrada* lista = malloc(2 * sizeof(ElementoEntrada));
-      const char* tipoArg = TS_es_identificador($1) ? TS_buscar_tipo($1) : $1;
-      lista[0].tipo = tipoArg ? strdup(tipoArg) : strdup("error");
+      
+      char* tipoArg = validar_identificador_argumento($1, @1.first_line, @1.first_column);
+      
+      lista[0].tipo = tipoArg;
       lista[0].nombre = strdup($1);
       lista[0].ubicacion = (Ubicacion){@1.first_line, @1.first_column};
       lista[1].nombre = NULL;
@@ -248,8 +250,10 @@ argument_list
       
       // Realocar para agregar nuevo elemento + terminador
       ElementoEntrada* nueva_lista = realloc(lista_actual, (count + 2) * sizeof(ElementoEntrada));
-      const char* tipoArg = TS_es_identificador($3) ? TS_buscar_tipo($3) : $3;
-      nueva_lista[count].tipo = tipoArg ? strdup(tipoArg) : strdup("error");
+      
+      char* tipoArg = validar_identificador_argumento($3, @3.first_line, @3.first_column);
+      
+      nueva_lista[count].tipo = tipoArg;
       nueva_lista[count].nombre = strdup($3);
       nueva_lista[count].ubicacion = (Ubicacion){@3.first_line, @3.first_column};
       nueva_lista[count + 1].nombre = NULL;
