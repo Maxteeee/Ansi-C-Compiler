@@ -126,13 +126,6 @@ static char* error_incompatibilidad_argumentos(const UnidadSintactica* us, int i
     return NULL; 
 }
 
-static char* error_no_ignora_void(const UnidadSintactica* us, int line, int col) {
-    char* msg = strdup("No se ignora el valor de retorno void como deberia ser");
-    agregar_error_semantico(line, col, msg, NULL);
-    free(msg);
-    return strdup("error");
-}
-
 char* validar_invocacion_funcion(const char* nombreFuncion, ElementoEntrada* args, int first_line, int first_column, int arg_line, int arg_column) {
     
     int cantidadArgs = 0;
@@ -151,7 +144,7 @@ char* validar_invocacion_funcion(const char* nombreFuncion, ElementoEntrada* arg
     if (simbolo->categoria != CAT_DEFINICION_EXTERNA) {
         if (simbolo->categoria == CAT_DECLARACION && simbolo->cantidadParametros > 0) {
         } else {
-            return error_no_es_funcion(simbolo, first_line, first_column);
+            return error_no_es_funcion(simbolo, first_line, first_column); 
         }
     }
 

@@ -200,8 +200,8 @@ exp
    | exp OR exp { $$ = strdup("int"); free($1); free($3); }
    | exp '=' exp  {
       $$ = validar_asignacion_lvalue($1, $3, @2.first_line, @2.first_column);
-      free((void*)$1);
-      free((void*)$3);
+      free($1);
+      free($3);
    }
    | exp ASIGNACION_SUMA exp { $$ = $1; free($3); }
    | exp ASIGNACION_RESTA exp { $$ = $1; free($3); }
@@ -347,7 +347,7 @@ asignacion_opt
    : { $$ = NULL; }
    | '=' exp {
       validar_asignacion_inicializacion(tipo_declaracion_actual ? tipo_declaracion_actual : "error", $2, @2.first_line, @2.first_column);
-      free((void*)$2);
+      free($2);
       $$ = NULL;
    }
    ;

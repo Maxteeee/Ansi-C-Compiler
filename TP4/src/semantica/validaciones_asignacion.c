@@ -32,6 +32,7 @@ char* validar_asignacion_lvalue(const char* izq, const char* der, unsigned int l
         return strdup("error");
     }
 
+    // Verificar si se quiere reasignar el valor e una variable con const
     if (simbolo->tipoRetorno && strstr(simbolo->tipoRetorno, "const")) {
         char* msg = malloc(128);
         snprintf(msg, 128, "Asignacion de la variable de solo lectura '%s'", simbolo->lexema);
