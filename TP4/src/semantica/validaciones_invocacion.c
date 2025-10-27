@@ -141,11 +141,8 @@ char* validar_invocacion_funcion(const char* nombreFuncion, ElementoEntrada* arg
     }
 
     // Caso 2: el identificador no es una función
-    if (simbolo->categoria != CAT_DEFINICION_EXTERNA) {
-        if (simbolo->categoria == CAT_DECLARACION && simbolo->cantidadParametros > 0) {
-        } else {
-            return error_no_es_funcion(simbolo, first_line, first_column); 
-        }
+    if (simbolo->categoria != CAT_DEFINICION_EXTERNA && !(simbolo->categoria == CAT_DECLARACION && simbolo->cantidadParametros > 0)) {
+        return error_no_es_funcion(simbolo, first_line, first_column); 
     }
 
     // Caso 3 y 4: cantidad de argumentos
