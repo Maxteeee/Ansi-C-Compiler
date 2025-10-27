@@ -380,25 +380,25 @@ parametros_opt
 
 parametro
    : tipo_basico IDENTIFICADOR {
-       ElementoEntrada* arr = malloc(2 * sizeof(ElementoEntrada));
-       arr[0].tipo = strdup($1);
-       arr[0].nombre = strdup($2);
-       arr[0].ubicacion = (Ubicacion){@2.first_line, @2.first_column};
-       arr[1].tipo = NULL;
-       arr[1].nombre = NULL;
-       $$ = (void*) arr;
-       free($1);
-       free($2);
+      ElementoEntrada* arr = malloc(2 * sizeof(ElementoEntrada));
+      arr[0].tipo = strdup($1);
+      arr[0].nombre = strdup($2);
+      arr[0].ubicacion = (Ubicacion){@2.first_line, @2.first_column};
+      arr[1].tipo = NULL;
+      arr[1].nombre = NULL;
+      $$ = (void*) arr;
+      free($1);
+      free($2);
    }
    | tipo_basico {
-       ElementoEntrada* arr = malloc(2 * sizeof(ElementoEntrada));
-       arr[0].tipo = strdup($1);
-       arr[0].nombre = strdup("");
-       arr[0].ubicacion = (Ubicacion){@1.first_line, @1.first_column};
-       arr[1].tipo = NULL;
-       arr[1].nombre = NULL;
-       $$ = (void*) arr;
-       free($1);
+      ElementoEntrada* arr = malloc(2 * sizeof(ElementoEntrada));
+      arr[0].tipo = strdup($1);
+      arr[0].nombre = strdup("");
+      arr[0].ubicacion = (Ubicacion){@1.first_line, @1.first_column};
+      arr[1].tipo = NULL;
+      arr[1].nombre = NULL;
+      $$ = (void*) arr;
+      free($1);
    }
    ;
 
@@ -558,9 +558,7 @@ sentencia_return
         validar_return_sin_valor((Ubicacion){ @1.first_line, @1.first_column });
    }
    | RETURN exp ';' {
-        validar_return_con_valor($2, 
-                                (Ubicacion){ @2.first_line, @2.first_column },
-                                (Ubicacion){ @1.first_line, @1.first_column });
+        validar_return_con_valor($2, (Ubicacion){ @2.first_line, @2.first_column }, (Ubicacion){ @1.first_line, @1.first_column });
         free($2);
    }
 

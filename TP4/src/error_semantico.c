@@ -9,7 +9,6 @@ static struct {
 } ListaErrores = { NULL, 0, 0 };
 
 void agregar_error_semantico(unsigned int linea, unsigned int columna, const char* mensaje, const char* nota) {
-    // Evitar duplicados exactos
     for (size_t i = 0; i < ListaErrores.longitud; i++) {
         ErrorSemantico* existente = &ListaErrores.items[i];
         if (existente->linea == linea &&

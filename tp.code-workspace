@@ -44,5 +44,8 @@
 	
 		// When enabled, insert a final new line at the end of the file when saving it.
 		"files.insertFinalNewline": false,
+		"files.associations": {
+			"validaciones_asignacion.h": "c"
+		},
 	}
 }
