@@ -1,22 +1,32 @@
-# SSL - 2025 - K2051
-## Grupo \09
+# ANSI C (89/90) Compiler Frontend 
 
-Repositorio designado para los trabajos prácticos *grupales* de la asignatura
-**Sintáxis y Semántica de los Lenguajes**,
-perteneciente a la carrera de **Ingeniería en Sistemas de Información** dictada en la
-**Universidad Tecnológica Nacional - Facultad Regional Buenos Aires** (***UTN FRBA***).
+A comprehensive, step-by-step implementation of a lexical, syntactic, and semantic analyzer for the ANSI C standard. This repository showcases the evolution of a compiler's frontend, from a basic Deterministic Finite Automaton (DFA) to a full parser using Flex and Bison.
 
-- ***Docente:*** Santiago Ferreiros Cabrera
-- ***Tutor asignado:*** *\*Lucas Maksymon\**
+## Project Architecture & Evolution
 
-### Integrantes
-| Legajo    | Apellido(s)    | Nombre(s)  | Usuario de GitHub                                     | Correo electrónico institucional |
-| --------- | -----------    | ---------  | --------------------------------------                | -------------------------------- |
-| 222.775-7 | Vergara Priani | Maximiliano| [@maxipriani](https://github.com/maxipriani)          | mvergarapriani@frba.utn.edu.ar          |
-| 222.247-4 | Correa         | Luciano    | [@luccorreaa](https://github.com/luccorreaa)          | lucicorrea@frba.utn.edu.ar          |
-| 222.725-3 | Suarez         | Lucio      | [@LucioSuarezhg](https://github.com/LucioSuarezhg)    | luciosuarez@frba.utn.edu.ar          |
-| 222.295-4 | Fernandez      | Facundo    | [@facufernandez05](https://github.com/facufernandez05)| ffacundo@frba.utn.edu.ar          |
-| 222.201-2 | Castillo Peredo| Mateo      | [@Maxteeee](https://github.com/Maxteeee)              | acastilloperedo@frba.utn.edu.ar          |
-| 175.427-0 | Cuenca         | Ramiro     | [@RamiroCuenca1](https://github.com/RamiroCuenca1)    | rcuenca@frba.utn.edu.ar          |
-| 204.059-1 | Seoane         | Nicolas    | [@vnseoane](https://github.com/vnseoane)              | vseoane@frba.utn.edu.ar          |
-| ###.###-# | Apellido(s)    | Nombre(s)  | [@ejemplo](https://github.com/ejemplo)                | ejemplo@frba.utn.edu.ar          |
+The project is structured into four incremental stages (directories), each building upon the concepts of the previous one:
+
+*   **[TP1] DFA for Integer Constants:** A manual implementation of a Deterministic Finite Automaton in C to recognize, validate, and classify integer constants according to the C standard.
+*   **[TP2] Lexical Analyzer:** Tokenization of ANSI C code using **Flex**. Defines regular expressions for language keywords, identifiers, literals, and operators.
+*   **[TP3] Syntactic Analyzer:** Integration of **Bison** to define Context-Free Grammars (CFG). Validates the syntax structure of the source code and detects structural errors.
+*   **[TP4] Semantic Analyzer:** The final and most complex iteration. Adds semantic rules, scope validation, type checking, and symbol table management to ensure the logical correctness of the parsed code.
+
+## Tech Stack
+
+*   **Core Language:** C
+*   **Lexer Generator:** Flex
+*   **Parser Generator:** Bison
+*   **Environment & Build:** Linux (POSIX), GCC, Make
+
+## Getting Started
+
+Each stage is self-contained with its own source code, test cases, and compilation instructions. 
+
+To run a specific phase of the compiler, navigate to its directory and read the local instructions:
+
+1. Navigate to the desired module (e.g., `cd TP4`)
+2. Follow the instructions in the local `README.md` to compile and execute the analyzer against the provided test files.
+
+---
+
+*Developed as part of the Syntax and Semantics of Languages coursework.*
